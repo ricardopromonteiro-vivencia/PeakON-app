@@ -237,7 +237,19 @@ function PlanView({ clientId, planEntry, readOnly }) {
 
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
                   <span className="bg-primary/10 text-primary text-xs font-black px-2.5 py-1 rounded-xl">{pex.sets} séries</span>
-                  <span className="bg-primary/10 text-primary text-xs font-black px-2.5 py-1 rounded-xl">{pex.reps} reps</span>
+                  {pex.execution_type === 'time' ? (
+                    <>
+                      <span className="bg-[#00677f]/15 text-[#00677f] text-xs font-black px-2.5 py-1 rounded-xl flex items-center gap-1">
+                        <span className="material-symbols-outlined text-sm">timer</span>
+                        {pex.duration}
+                      </span>
+                      <span className="bg-[#00677f]/10 text-[#00677f]/70 text-xs font-bold px-2.5 py-1 rounded-xl italic">
+                        {pex.reps || 'máximo possível'}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="bg-primary/10 text-primary text-xs font-black px-2.5 py-1 rounded-xl">{pex.reps} reps</span>
+                  )}
                   {pex.exercises?.demo_url && (
                     <button
                       onClick={() => setDemoExercise(pex.exercises)}

@@ -11,6 +11,7 @@ import ClientProfile from './pages/ClientProfile';
 import LogWorkout from './pages/LogWorkout';
 import LogProgress from './pages/LogProgress';
 import LogPhoto from './pages/LogPhoto';
+import ProgressHistory from './pages/ProgressHistory';
 
 import AdminDashboard from './pages/AdminDashboard';
 import AdminExercises from './pages/AdminExercises';
@@ -96,6 +97,7 @@ export default function App() {
                 <Route path="/client/:id" element={<ClientProfile />} />
                 <Route path="/client/:id/workout" element={<LogWorkout />} />
                 <Route path="/client/:id/progress" element={<LogProgress />} />
+                <Route path="/client/:id/progress/history" element={<ProgressHistory />} />
                 <Route path="/client/:id/photo" element={<LogPhoto />} />
                 <Route path="/workouts" element={<WorkoutManager />} />
                 <Route path="/agenda" element={<Agenda />} />

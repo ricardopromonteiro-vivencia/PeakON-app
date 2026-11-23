@@ -188,14 +188,31 @@ export default function ClientProfile() {
           Treino
         </button>
         <button onClick={() => navigate(`/client/${id}/progress`)} className="flex-1 py-4 bg-secondary-container text-on-secondary-container rounded-[1.2rem] font-black text-xs uppercase tracking-widest shadow-lg shadow-secondary-container/20 active:scale-95 transition-transform flex flex-col items-center justify-center gap-2">
-          <span className="material-symbols-outlined text-3xl">straighten</span>
-          Evolução
+          <span className="material-symbols-outlined text-3xl">add</span>
+          Adicionar
         </button>
         <button onClick={() => navigate(`/client/${id}/photo`)} className="flex-1 py-4 bg-surface-container-high text-primary border border-outline-variant/10 rounded-[1.2rem] font-black text-xs uppercase tracking-widest shadow-sm active:scale-95 transition-transform flex flex-col items-center justify-center gap-2">
           <span className="material-symbols-outlined text-3xl">add_a_photo</span>
           Foto
         </button>
       </div>
+
+      {/* Botão de Ver Histórico de Evolução */}
+      <button
+        onClick={() => navigate(`/client/${id}/progress/history`)}
+        className="w-full bg-gradient-to-r from-[#00677f] to-[#00a9d4] text-white rounded-2xl p-5 shadow-xl active:scale-95 transition-transform flex items-center justify-between"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+            <span className="material-symbols-outlined text-2xl">trending_up</span>
+          </div>
+          <div className="text-left">
+            <p className="font-black text-sm uppercase tracking-wider">Ver Histórico Completo</p>
+            <p className="text-xs opacity-80">Evolução detalhada e comparações</p>
+          </div>
+        </div>
+        <span className="material-symbols-outlined">chevron_right</span>
+      </button>
 
       {/* Tabs: Timeline / Pack / Histórico / Convite / Plano */}
       <div className="flex gap-2 bg-surface-container rounded-2xl p-1.5 overflow-x-auto">

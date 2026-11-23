@@ -27,7 +27,9 @@ export default function WorkoutManager() {
   const [filterCategory, setFilterCategory] = useState('');
   const [selectedExId, setSelectedExId] = useState('');
   const [exSets, setExSets] = useState(3);
+  const [executionType, setExecutionType] = useState('reps'); // 'reps' ou 'time'
   const [exReps, setExReps] = useState('10 to 12');
+  const [exDuration, setExDuration] = useState('30s');
   const [exRefWeight, setExRefWeight] = useState('');
 
   useEffect(() => {
@@ -106,7 +108,9 @@ export default function WorkoutManager() {
       plan_id: editingPlan.id,
       exercise_id: selectedExId,
       sets: exSets,
-      reps: exReps,
+      execution_type: executionType,
+      reps: executionType === 'reps' ? exReps : 'máximo possível',
+      duration: executionType === 'time' ? exDuration : null,
       reference_weight: exRefWeight !== '' ? parseFloat(exRefWeight) : null,
       sort_order: planExercises.length
     }]).select('*, exercises(name, category)').single();
@@ -116,7 +120,9 @@ export default function WorkoutManager() {
       setShowAddExToPlan(false);
       setSelectedExId('');
       setExSets(3);
+      setExecutionType('reps');
       setExReps('10 to 12');
+      setExDuration('30s');
       setExRefWeight('');
     }
   };
@@ -155,7 +161,17 @@ export default function WorkoutManager() {
                 </div>
                 <div className="text-right ml-4 min-w-[70px] flex-shrink-0">
                   <p className="font-black text-primary text-xl bg-surface-container px-3 py-1 rounded-lg inline-block">{pex.sets}x</p>
-                  <p className="text-[10px] uppercase font-bold text-on-surface-variant mt-1 tracking-widest">{pex.reps} reps</p>
+                  {pex.execution_type === 'time' ? (
+                    <>
+                      <p className="text-[10px] uppercase font-bold text-on-surface-variant mt-1 tracking-widest flex items-center justify-end gap-1">
+                        <span className="material-symbols-outlined text-xs">timer</span>
+                        {pex.duration}
+                      </p>
+                      <p className="text-[9px] text-on-surface-variant/60 italic">{pex.reps}</p>
+                    </>
+                  ) : (
+                    <p className="text-[10px] uppercase font-bold text-on-surface-variant mt-1 tracking-widest">{pex.reps} reps</p>
+                  )}
                 </div>
               </div>
             ))
@@ -187,10 +203,85 @@ export default function WorkoutManager() {
                 <input type="number" value={exSets} onChange={e => setExSets(parseInt(e.target.value))} className="w-full bg-surface border border-outline-variant/30 rounded-xl px-4 py-3 font-bold text-center text-on-surface" />
               </div>
               <div className="w-2/3">
-                <label className="text-[10px] font-bold text-primary uppercase block pl-2 mb-1">Repetições Alvo</label>
-                <input type="text" value={exReps} onChange={e => setExReps(e.target.value)} placeholder="Ex: Até Falha" className="w-full bg-surface border border-outline-variant/30 rounded-xl px-4 py-3 font-bold text-on-surface" />
+                <label className="text-[10px] font-bold text-primary uppercase block pl-2 mb-1">Tipo</label>
+                <div className="flex bg-surface border border-outline-variant/30 rounded-xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setExecutionType('reps')}
+                    className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${
+                      executionType === 'reps' 
+                        ? 'bg-[#00677f] text-white' 
+                        : 'text-on-surface-variant hover:bg-surface-container'
+                    }`}
+                  >
+                    <span className="flex items-center justify-center gap-1">
+                      <span className="material-symbols-outlined text-sm">repeat</span>
+                      Reps
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExecutionType('time')}
+                    className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${
+                      executionType === 'time' 
+                        ? 'bg-[#00677f] text-white' 
+                        : 'text-on-surface-variant hover:bg-surface-container'
+                    }`}
+                  >
+                    <span className="flex items-center justify-center gap-1">
+                      <span className="material-symbols-outlined text-sm">timer</span>
+                      Tempo
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
+
+            {executionType === 'reps' ? (
+              <div>
+                <label className="text-[10px] font-bold text-primary uppercase block pl-2 mb-1">Repetições Alvo</label>
+                <input 
+                  type="text" 
+                  value={exReps} 
+                  onChange={e => setExReps(e.target.value)} 
+                  placeholder="Ex: 10-12, Até Falha" 
+                  className="w-full bg-surface border border-outline-variant/30 rounded-xl px-4 py-3 font-bold text-on-surface" 
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="text-[10px] font-bold text-primary uppercase block pl-2 mb-1">
+                  <span className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">timer</span>
+                    Duração (máximo possível neste tempo)
+                  </span>
+                </label>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    value={exDuration} 
+                    onChange={e => setExDuration(e.target.value)} 
+                    placeholder="Ex: 30s, 1min, 45s" 
+                    className="flex-1 bg-surface border border-outline-variant/30 rounded-xl px-4 py-3 font-bold text-on-surface" 
+                  />
+                  <div className="flex gap-1">
+                    {['20s', '30s', '45s', '1min'].map(preset => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setExDuration(preset)}
+                        className="px-3 py-2 bg-surface-container text-xs font-bold text-primary rounded-lg hover:bg-primary/10 transition-colors"
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-[10px] text-on-surface-variant mt-2 ml-2 italic">
+                  💡 O aluno fará o máximo de repetições possível dentro deste tempo
+                </p>
+              </div>
+            )}
 
             <div>
               <label className="text-[10px] font-bold text-primary uppercase block pl-2 mb-1">Carga de Referência (kg)</label>
