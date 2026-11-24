@@ -19,18 +19,15 @@ function PeakONLogo({ size = 'lg' }) {
 // ─── Helper para registar tentativas de auth ──────────────────
 async function logAuthAttempt(email, type, success, errorMsg = null) {
   try {
-    // Tenta obter IP do cliente (fallback se não disponível)
-    const ipResponse = await fetch('https://api.ipify.org?format=json').catch(() => null);
-    const ipData = ipResponse ? await ipResponse.json() : null;
-    
-    await supabase.from('auth_attempts').insert([{
-      email: email.toLowerCase(),
-      ip_address: ipData?.ip || 'unknown',
-      user_agent: navigator.userAgent.substring(0, 200), // limitar tamanho
-      attempt_type: type,
-      success: success,
-      error_message: errorMsg,
-    }]);
+    // O IP e o user-agent são lidos no servidor pela função log_auth_attempt
+    // (inserir direto em auth_attempts é recusado pelo RLS).
+    const { error } = await supabase.rpc('log_auth_attempt', {
+      p_email: email,
+      p_type: type,
+      p_success: success,
+      p_error: errorMsg,
+    });
+    if (error) console.warn('Failed to log auth attempt:', error.message);
   } catch (e) {
     // Silencioso - não bloquear o fluxo se logging falhar
     console.warn('Failed to log auth attempt:', e);

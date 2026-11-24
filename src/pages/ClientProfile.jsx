@@ -20,6 +20,7 @@ export default function ClientProfile() {
   const [isEditing, setIsEditing]   = useState(false);
   const [editName, setEditName]     = useState('');
   const [editGoal, setEditGoal]     = useState('');
+  const [editPrivateSessions, setEditPrivateSessions] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
 
   const loadPlanEntries = async () => {
@@ -52,9 +53,12 @@ export default function ClientProfile() {
     setSaveLoading(true);
     try {
       const { supabase } = await import('../lib/supabase');
-      const { error } = await supabase.from('clients').update({ name: editName, goal: editGoal }).eq('id', id);
+      // private_sessions só segue se mudou, para o nome/objetivo gravarem mesmo sem essa coluna na BD
+      const changes = { name: editName, goal: editGoal };
+      if (editPrivateSessions !== !!client.private_sessions) changes.private_sessions = editPrivateSessions;
+      const { error } = await supabase.from('clients').update(changes).eq('id', id);
       if (error) throw error;
-      setClient({ ...client, name: editName, goal: editGoal });
+      setClient({ ...client, ...changes });
       setIsEditing(false);
     } catch (e) {
       alert('Erro ao atualizar: ' + e.message);
@@ -70,6 +74,7 @@ export default function ClientProfile() {
         setClient(c);
         setEditName(c.name);
         setEditGoal(c.goal || '');
+        setEditPrivateSessions(c.private_sessions || false);
         const [t] = await Promise.all([
           getClientTimeline(id),
           loadPlanEntries(),
@@ -118,6 +123,36 @@ export default function ClientProfile() {
                     onChange={e => setEditGoal(e.target.value)}
                     className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl px-5 py-4 font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
                    />
+                 </div>
+
+                 {/* Configurações de Agendamento */}
+                 <div className="pt-2 pb-2 border-t border-outline-variant/20">
+                   <p className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60 ml-2 mb-3">Agendamento</p>
+                   
+                   <div className="space-y-3">
+
+                     {/* Sessões privadas */}
+                     <div 
+                       onClick={() => setEditPrivateSessions(!editPrivateSessions)}
+                       className="bg-surface-container border border-outline-variant/20 rounded-2xl px-5 py-4 cursor-pointer hover:bg-surface-container-high transition-colors"
+                     >
+                       <div className="flex items-start gap-3">
+                         <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
+                           editPrivateSessions ? 'bg-primary' : 'bg-outline-variant/30'
+                         }`}>
+                           {editPrivateSessions && (
+                             <span className="material-symbols-outlined text-on-primary text-sm">check</span>
+                           )}
+                         </div>
+                         <div className="flex-1">
+                           <p className="font-bold text-primary text-sm">🔒 Sessões Privadas</p>
+                           <p className="text-xs text-on-surface-variant mt-1">
+                             Quando ativado, <span className="font-bold">nenhum outro aluno</span> pode ter sessão ao mesmo tempo que este aluno. Desativado, partilha o turno até à capacidade definida em cada slot.
+                           </p>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
                  </div>
 
                  <div className="pt-4 flex flex-col gap-3">

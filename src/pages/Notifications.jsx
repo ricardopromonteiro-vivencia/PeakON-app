@@ -8,20 +8,27 @@ import {
   deleteNotification,
   subscribeToNotifications,
 } from '../lib/notifications';
+import PushSettings from '../components/notifications/PushSettings';
 
 export default function Notifications() {
   const { user } = useAppStore();
+  const userId = user?.id;
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
-    loadNotifications();
+    let cancelled = false;
+    getNotifications(userId).then((data) => {
+      if (cancelled) return;
+      setNotifications(data);
+      setLoading(false);
+    });
 
     // Subscrever a notificações em tempo real
-    const unsubscribe = subscribeToNotifications(user.id, (payload) => {
+    const unsubscribe = subscribeToNotifications(userId, (payload) => {
       if (payload.eventType === 'INSERT') {
         setNotifications((prev) => [payload.new, ...prev]);
       } else if (payload.eventType === 'UPDATE') {
@@ -33,16 +40,11 @@ export default function Notifications() {
       }
     });
 
-    return unsubscribe;
-  }, [user]);
-
-  async function loadNotifications() {
-    if (!user) return;
-    setLoading(true);
-    const data = await getNotifications(user.id);
-    setNotifications(data);
-    setLoading(false);
-  }
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [userId]);
 
   async function handleMarkAsRead(notificationId) {
     try {
@@ -79,9 +81,12 @@ export default function Notifications() {
       handleMarkAsRead(notification.id);
     }
 
-    // Navega para a página apropriada baseado no tipo
-    if (notification.type === 'new_plan' && notification.data?.plan_id) {
-      navigate('/');
+    // O destino vem da própria notificação (data.url). As antigas não o têm: usa o tipo.
+    const url =
+      notification.data?.url ||
+      (notification.type === 'booking_request' ? '/agenda?tab=bookings' : notification.type === 'new_plan' ? '/' : null);
+    if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && url !== '/notifications') {
+      navigate(url);
     }
   }
 
@@ -117,6 +122,8 @@ export default function Notifications() {
           </button>
         )}
       </div>
+
+      <PushSettings />
 
       {notifications.length === 0 ? (
         <div className="text-center py-12">

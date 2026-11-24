@@ -44,15 +44,16 @@ export default function SlotModal({ ptId, date, onClose, onSlotCreated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center px-0 sm:px-4">
+    // z-[100]: tem de ficar acima da barra de navegação (z-50), como os outros modais da agenda.
+    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center px-0 sm:px-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-on-surface/30 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Modal */}
-      <div className="relative w-full max-w-md bg-surface rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl p-6 animate-slide-up">
+      {/* Modal: nunca mais alto que o ecrã visível; em ecrãs baixos o conteúdo faz scroll */}
+      <div className="relative w-full max-w-md bg-surface rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl p-6 animate-slide-up max-h-[90dvh] overflow-y-auto overscroll-contain">
         {/* Handle */}
         <div className="w-10 h-1 bg-outline-variant rounded-full mx-auto mb-6 sm:hidden" />
 

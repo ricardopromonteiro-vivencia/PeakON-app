@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 import { getUnreadCount, subscribeToNotifications } from '../lib/notifications';
+import { syncPushSubscription, unregisterThisDevice } from '../lib/push';
 
 export const useAppStore = create((set, get) => ({
   user: null,
@@ -8,6 +9,7 @@ export const useAppStore = create((set, get) => ({
   userProfile: null,
   unreadNotifications: 0,
   notificationUnsubscribe: null,
+  notificationUserId: null,
 
   setSession: async (session) => {
     if (session?.user) {
@@ -17,15 +19,18 @@ export const useAppStore = create((set, get) => ({
         .eq('id', session.user.id)
         .single();
       set({ session, user: session.user, userProfile: data || null });
-      
-      // Carregar contagem de notificações não lidas
-      get().loadUnreadCount();
-      
-      // Subscrever a notificações em tempo real
-      const unsubscribe = subscribeToNotifications(session.user.id, () => {
+
+      // Esta função corre também em cada renovação do token. Só subscreve uma vez por utilizador,
+      // senão ficavam canais duplicados abertos. (Sem await entre a verificação e o set.)
+      if (get().notificationUserId !== session.user.id) {
+        get().notificationUnsubscribe?.();
+        const unsubscribe = subscribeToNotifications(session.user.id, () => {
+          get().loadUnreadCount();
+        });
+        set({ notificationUnsubscribe: unsubscribe, notificationUserId: session.user.id });
         get().loadUnreadCount();
-      });
-      set({ notificationUnsubscribe: unsubscribe });
+        syncPushSubscription(); // se este dispositivo já tem push, passa para este utilizador
+      }
     } else {
       // Limpar subscrição ao fazer logout
       const { notificationUnsubscribe } = get();
@@ -37,7 +42,8 @@ export const useAppStore = create((set, get) => ({
         user: null, 
         userProfile: null, 
         unreadNotifications: 0,
-        notificationUnsubscribe: null 
+        notificationUnsubscribe: null,
+        notificationUserId: null,
       });
     }
   },
@@ -57,6 +63,7 @@ export const useAppStore = create((set, get) => ({
     })),
 
   signOut: async () => {
+    await unregisterThisDevice(); // ainda com sessão: tira este telemóvel da conta que sai
     const { notificationUnsubscribe } = get();
     if (notificationUnsubscribe) {
       notificationUnsubscribe();
@@ -67,7 +74,8 @@ export const useAppStore = create((set, get) => ({
       session: null, 
       userProfile: null, 
       unreadNotifications: 0,
-      notificationUnsubscribe: null 
+      notificationUnsubscribe: null,
+      notificationUserId: null,
     });
   },
 }));

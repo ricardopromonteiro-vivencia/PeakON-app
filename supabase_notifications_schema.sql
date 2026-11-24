@@ -1,4 +1,10 @@
 -- ============================================
+-- ATENÇÃO: este ficheiro cria a policy "System can insert notifications"
+-- (WITH CHECK (true)), que deixa qualquer utilizador criar notificações para outros,
+-- e não tem policy de DELETE. Depois de o executar, executa SEMPRE
+-- supabase_notifications_update.sql, que corrige isto. Ver NOTIFICATIONS_SETUP.md.
+-- ============================================
+-- ============================================
 -- NOTIFICATIONS SCHEMA
 -- ============================================
 

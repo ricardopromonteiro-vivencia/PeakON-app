@@ -68,11 +68,14 @@ export async function markAllAsRead(userId) {
 }
 
 /**
- * Subscrever a mudanças em tempo real nas notificações
+ * Subscrever a mudanças em tempo real nas notificações.
+ * Cada chamada usa um canal próprio: o supabase-js devolve o mesmo canal para o mesmo nome,
+ * e remover o canal numa página cortava a subscrição das outras (ex: a bolinha do menu).
  */
+let channelSeq = 0;
 export function subscribeToNotifications(userId, callback) {
   const channel = supabase
-    .channel('notifications')
+    .channel(`notifications:${userId}:${++channelSeq}`)
     .on(
       'postgres_changes',
       {
@@ -108,27 +111,10 @@ export async function deleteNotification(notificationId) {
 }
 
 /**
- * Criar uma notificação manualmente (para testes ou uso específico)
+ * Cria uma notificação de teste para o próprio utilizador (ver send_test_notification no SQL).
+ * As notificações reais são criadas por triggers na base de dados; o browser não pode inserir.
  */
-export async function createNotification({ userId, type, title, message, data = {} }) {
-  const { data: notification, error } = await supabase
-    .from('notifications')
-    .insert([
-      {
-        user_id: userId,
-        type,
-        title,
-        message,
-        data,
-      },
-    ])
-    .select()
-    .single();
-
-  if (error) {
-    console.error('Erro ao criar notificação:', error);
-    throw error;
-  }
-
-  return notification;
+export async function sendTestNotification() {
+  const { error } = await supabase.rpc('send_test_notification');
+  if (error) throw new Error(error.message || 'Não foi possível enviar o teste.');
 }

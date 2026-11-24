@@ -9,6 +9,8 @@ import {
   addMinutesToTime,
   timeToMinutes,
 } from '../../lib/agenda';
+import { checkFit, peakConcurrency, FIT_REASON_TEXT } from '../../lib/slotCapacity';
+import SlotVisualizer from './SlotVisualizer';
 
 const MONTHS_SHORT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function formatDateShort(d) {
@@ -75,17 +77,24 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
   const bookedClientIds = bookings.map(b => b.client_id);
   const availableClients = clients.filter(c => !bookedClientIds.includes(c.id));
 
-  // Validar sobreposição no slot
+  // Validar o horário: capacidade em simultâneo + sessões privadas
   const duration = getDuration(selectedClientId);
   const reqStart = timeToMinutes(startTime);
   const reqEnd   = reqStart + duration;
-  const isOutOfSlot = reqEnd > slotEnd || reqStart < slotStart;
-  const hasOverlap  = bookings.some(b => {
-    const bStart = timeToMinutes(b.start_time);
-    const bEnd   = timeToMinutes(b.end_time);
-    return reqStart < bEnd && reqEnd > bStart;
+  const selectedIsPrivate = !!clients.find(c => c.id === selectedClientId)?.private_sessions;
+  const fitsAt = (start) => checkFit({
+    bookings,
+    start,
+    end: start + duration,
+    capacity: maxClients,
+    isPrivate: selectedIsPrivate,
   });
-  const canAdd = selectedClientId && !isOutOfSlot && !hasOverlap && reqEnd <= slotEnd;
+  const isOutOfSlot = reqEnd > slotEnd || reqStart < slotStart;
+  const currentFit  = fitsAt(reqStart);
+  const canAdd = selectedClientId && !isOutOfSlot && currentFit.ok;
+
+  // Máximo de alunos ao mesmo tempo neste slot (para mostrar vs capacidade)
+  const peak = peakConcurrency(bookings, slotStart, slotEnd);
 
   // Gerar opções de horário (de 15 em 15 min)
   const timeOptions = [];
@@ -96,6 +105,7 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
     timeOptions.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);
     cursor += 15;
   }
+  const hasFreeOption = timeOptions.some(t => fitsAt(timeToMinutes(t)).ok);
 
   const handleAdd = async () => {
     if (!canAdd) return;
@@ -152,6 +162,7 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
     setSavingMax(true);
     try {
       await updateSlotMaxClients(slot.id, maxClients);
+      onChanged?.();
     } catch (e) {
       setError('Erro ao guardar: ' + e.message);
     } finally {
@@ -222,14 +233,17 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
         <div className="space-y-3 mb-4">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60">
-              Alunos Marcados ({bookings.length}/{maxClients})
+              Alunos Marcados ({bookings.length})
             </p>
-            <div className="flex gap-1.5">
+            <div className="flex items-center gap-1.5" title="Máximo de alunos ao mesmo tempo / capacidade">
               {Array.from({ length: maxClients }).map((_, i) => (
                 <span key={i}
-                  className={`w-2.5 h-2.5 rounded-full ${i < bookings.length ? 'bg-[#1a7f64]' : 'bg-outline-variant/30'}`}
+                  className={`w-2.5 h-2.5 rounded-full ${i < peak ? 'bg-[#1a7f64]' : 'bg-outline-variant/30'}`}
                 />
               ))}
+              <span className="text-[10px] font-black text-on-surface-variant opacity-60 ml-1">
+                {peak}/{maxClients} em simultâneo
+              </span>
             </div>
           </div>
 
@@ -244,7 +258,13 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
               <p className="text-on-surface-variant text-xs mt-0.5">Adiciona alunos com o botão abaixo.</p>
             </div>
           ) : (
-            bookings.map(booking => {
+            <>
+            <SlotVisualizer
+              bookings={bookings}
+              slotStart={slot?.start_time}
+              slotEnd={slot?.end_time}
+            />
+            {bookings.map(booking => {
               const cfg = STATUS_CONFIG[booking.status] || STATUS_CONFIG.approved;
               return (
                 <div key={booking.id}
@@ -293,7 +313,8 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
                   </div>
                 </div>
               );
-            })
+            })}
+            </>
           )}
         </div>
 
@@ -330,15 +351,11 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {timeOptions.map(t => {
-                    const tStart = timeToMinutes(t);
-                    const tEnd   = tStart + getDuration(selectedClientId);
-                    const occupied = bookings.some(b => {
-                      const bStart = timeToMinutes(b.start_time);
-                      const bEnd   = timeToMinutes(b.end_time);
-                      return tStart < bEnd && tEnd > bStart;
-                    });
+                    const fit = fitsAt(timeToMinutes(t));
+                    const occupied = !fit.ok;
                     return (
                       <button key={t} type="button" disabled={occupied}
+                        title={occupied ? FIT_REASON_TEXT[fit.reason] : undefined}
                         onClick={() => setStartTime(t)}
                         className={`px-4 py-2 rounded-[1rem] text-sm font-bold transition-all active:scale-95
                           ${startTime === t
@@ -352,6 +369,17 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
                     );
                   })}
                 </div>
+
+                {/* Motivo quando o horário escolhido não é possível */}
+                {!hasFreeOption ? (
+                  <p className="text-error text-xs font-bold mt-3">
+                    Sem horário livre neste turno para este aluno.
+                  </p>
+                ) : !isOutOfSlot && !currentFit.ok && (
+                  <p className="text-error text-xs font-bold mt-3">
+                    {FIT_REASON_TEXT[currentFit.reason]}
+                  </p>
+                )}
 
                 {/* Preview */}
                 {canAdd && (
@@ -380,10 +408,9 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
           </div>
         ) : (
           <button onClick={() => setShowAddForm(true)}
-            disabled={bookings.length >= maxClients}
-            className="w-full py-4 border-dashed border-2 border-primary/30 text-primary rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-primary/5 transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+            className="w-full py-4 border-dashed border-2 border-primary/30 text-primary rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-primary/5 transition-colors active:scale-95">
             <span className="material-symbols-outlined">person_add</span>
-            {bookings.length >= maxClients ? 'Slot cheio' : 'Adicionar Aluno'}
+            Adicionar Aluno
           </button>
         )}
       </div>

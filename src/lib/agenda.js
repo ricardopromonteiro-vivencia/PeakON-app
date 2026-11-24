@@ -236,7 +236,7 @@ export async function createBookingByPT(ptId, { availabilityId, clientId, bookin
       status:          'approved',
       booked_by_pt:    true,
     }])
-    .select('*, clients(name, photo_url)')
+    .select('*, clients(*)')
     .single();
 
   if (error) throw error;
@@ -262,7 +262,7 @@ export async function removeBooking(bookingId) {
 export async function getSlotBookings(availabilityId) {
   const { data, error } = await supabase
     .from('bookings')
-    .select('*, clients(id, name, photo_url)')
+    .select('*, clients(*)')
     .eq('availability_id', availabilityId)
     .in('status', ['pending', 'approved'])
     .order('start_time', { ascending: true });

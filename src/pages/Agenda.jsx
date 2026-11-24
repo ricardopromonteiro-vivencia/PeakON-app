@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import CalendarView from '../components/agenda/CalendarView';
 import SlotModal from '../components/agenda/SlotModal';
@@ -18,6 +19,7 @@ import {
   formatTime,
   getAllSessionConfigs,
 } from '../lib/agenda';
+import { peakConcurrency, toMinutes } from '../lib/slotCapacity';
 import { getClients } from '../lib/api';
 
 // ─── Utilitários ──────────────────────────────────────────
@@ -58,14 +60,16 @@ function PTAgenda({ user }) {
   const [sessionConfigs, setSessionConfigs] = useState([]);
   const [showSlotModal, setShowSlotModal] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [activeTab, setActiveTab] = useState('calendar');
+  // ?tab=bookings abre direto nos pedidos (usado pela notificação de novo pedido de marcação)
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') === 'bookings' ? 'bookings' : 'calendar');
   const [configClientId, setConfigClientId] = useState('');
   const [configMinutes, setConfigMinutes] = useState(60);
   const [savingConfig, setSavingConfig] = useState(false);
   const [configMsg, setConfigMsg] = useState('');
   const [deletingSlot, setDeletingSlot] = useState(null);
   const [selectedSlotForBooking, setSelectedSlotForBooking] = useState(null); // slot para PTBookingModal
-  const [slotBookingCounts, setSlotBookingCounts] = useState({}); // { slotId: count }
+  const [slotBookings, setSlotBookings] = useState({}); // { slotId: marcações[] }
 
   // Carregar disponibilidade do mês
   const loadMonthAvailability = useCallback(async () => {
@@ -82,13 +86,12 @@ function PTAgenda({ user }) {
     try {
       const data = await getAvailabilityByDate(user.id, selectedDate);
       setSlotsForDay(data);
-      // Carregar contagens de bookings para cada slot em paralelo
-      const counts = {};
+      // Carregar as marcações de cada slot em paralelo
+      const bySlot = {};
       await Promise.all(data.map(async slot => {
-        const bks = await getSlotBookings(slot.id);
-        counts[slot.id] = bks.length;
+        bySlot[slot.id] = await getSlotBookings(slot.id);
       }));
-      setSlotBookingCounts(counts);
+      setSlotBookings(bySlot);
     } catch (e) { console.error(e); }
     finally { setLoadingSlots(false); }
   }, [user.id, selectedDate]);
@@ -246,12 +249,14 @@ function PTAgenda({ user }) {
               ) : (
                 <div className="space-y-2">
                   {slotsForDay.map(slot => {
-                    const count    = slotBookingCounts[slot.id] || 0;
+                    const bks      = slotBookings[slot.id] || [];
+                    const count    = bks.length;
                     const maxC     = slot.max_clients || 1;
-                    const isFull   = count >= maxC;
-                    const [sh, sm] = slot.start_time.split(':').map(Number);
-                    const [eh, em] = slot.end_time.split(':').map(Number);
-                    const mins = (eh * 60 + em) - (sh * 60 + sm);
+                    const mins     = toMinutes(slot.end_time) - toMinutes(slot.start_time);
+                    // Alunos ao mesmo tempo (não o total de marcações do turno)
+                    const peak     = peakConcurrency(bks, toMinutes(slot.start_time), toMinutes(slot.end_time));
+                    const isFull   = peak >= maxC;
+                    const hasPrivate = bks.some(b => b.clients?.private_sessions);
 
                     return (
                       <div key={slot.id}
@@ -279,8 +284,8 @@ function PTAgenda({ user }) {
                                   ? 'bg-[#1a7f64]/10 text-[#1a7f64]'
                                   : 'bg-surface-container-high text-on-surface-variant'
                             }`}>
-                              <span className="material-symbols-outlined text-sm">group</span>
-                              {count}/{maxC}
+                              <span className="material-symbols-outlined text-sm">{hasPrivate ? 'lock' : 'group'}</span>
+                              {peak}/{maxC}
                             </div>
                             <span className="material-symbols-outlined text-outline text-sm">chevron_right</span>
                           </div>
