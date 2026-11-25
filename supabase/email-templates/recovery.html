@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-PT" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no, date=no, address=no">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>Repõe a tua palavra-passe da PeakON</title>
+  <style>
+    :root { color-scheme: light only; supported-color-schemes: light only; }
+    body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+    @media only screen and (max-width: 600px) {
+      .outer { padding: 20px 12px !important; }
+      .card { padding: 28px 22px !important; }
+      .title { font-size: 22px !important; line-height: 28px !important; }
+      .btn-link { display: block !important; padding-left: 16px !important; padding-right: 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#eeedf6;">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eeedf6;">
+    <tr>
+      <td align="center" class="outer" style="padding:36px 16px;">
+
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;border-collapse:separate;">
+
+          <!-- Logótipo -->
+          <tr>
+            <td align="center" style="padding:0 0 22px 0;">
+              <img src="https://peakon-app.netlify.app/email-logo.png" width="72" height="72" alt="PeakON" style="display:block;width:72px;height:72px;border:0;">
+            </td>
+          </tr>
+
+          <!-- Cartão -->
+          <tr>
+            <td class="card" style="background-color:#ffffff;border:1px solid #dedcec;border-radius:16px;padding:36px 40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1a1b22;">
+
+              <h1 class="title" style="margin:0 0 18px 0;font-size:24px;line-height:30px;font-weight:700;color:#001359;">Repor a palavra-passe</h1>
+
+              <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1a1b22;">Olá,</p>
+              <p style="margin:0;font-size:16px;line-height:25px;color:#1a1b22;">Recebemos um pedido para repor a palavra-passe da tua conta PeakON. Carrega no botão para escolheres uma nova.</p>
+
+              <!-- Botão -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto;">
+                <tr>
+                  <td align="center" bgcolor="#001359" style="background-color:#001359;border-radius:12px;mso-padding-alt:15px 34px;">
+                    <a class="btn-link" href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:15px 34px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">Escolher nova palavra-passe</a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 6px 0;font-size:13px;line-height:20px;color:#444652;">Se o botão não abrir, copia este endereço e cola-o na barra do browser:</p>
+              <p style="margin:0 0 24px 0;font-size:13px;line-height:20px;word-break:break-all;"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#00677f;text-decoration:underline;">{{ .ConfirmationURL }}</a></p>
+
+              <!-- Nota de segurança -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td style="background-color:#f4f2fc;border-left:3px solid #00ccf9;padding:14px 16px;font-size:14px;line-height:22px;color:#444652;">
+                    Se não foste tu a pedir, ignora esta mensagem: a tua palavra-passe atual continua a funcionar. Por segurança, o link só funciona uma vez e expira ao fim de 1 hora.
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 20px 0;font-size:15px;line-height:24px;color:#1a1b22;">A PeakON nunca te pede a palavra-passe por email. Se precisares de ajuda, escreve-nos para <a href="mailto:peakon.app@gmail.com" style="color:#00677f;text-decoration:underline;">peakon.app@gmail.com</a>.</p>
+
+              <p style="margin:0;font-size:15px;line-height:24px;color:#1a1b22;">Até já,<br>Equipa PeakON</p>
+
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td align="center" style="padding:20px 12px 0 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#5f6170;">
+              Recebeste esta mensagem porque foi pedida a reposição da palavra-passe de uma conta PeakON com este endereço.
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
