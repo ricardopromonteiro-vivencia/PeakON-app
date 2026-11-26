@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getClientById, getClientTimeline } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import TimelineItem from '../components/TimelineItem';
+import ExportPdfButton from '../components/ExportPdfButton';
+import QuestionnaireView from '../components/QuestionnaireView';
 import PackManager from '../components/packs/PackManager';
 import PackTransactions from '../components/packs/PackTransactions';
 import ClientPlan from '../components/plan/ClientPlan';
@@ -254,11 +256,14 @@ export default function ClientProfile() {
         <span className="material-symbols-outlined">chevron_right</span>
       </button>
 
+      <ExportPdfButton clientId={id} clientName={client.name} />
+
       {/* Tabs: Timeline / Pack / Histórico / Convite / Plano */}
       <div className="flex gap-2 bg-surface-container rounded-2xl p-1.5 overflow-x-auto">
         {[
           { key: 'timeline', label: 'Timeline',  icon: 'history' },
           { key: 'plano',    label: 'Plano',     icon: 'assignment' },
+          { key: 'quest',    label: 'Saúde',      icon: 'health_and_safety' },
           { key: 'pack',     label: 'Pack',       icon: 'confirmation_number' },
           { key: 'history',  label: 'Histórico',  icon: 'receipt_long' },
           { key: 'invite',   label: 'Convite',    icon: 'key' },
@@ -317,6 +322,10 @@ export default function ClientProfile() {
             />
           )}
         </>
+      )}
+
+      {activeTab === 'quest' && (
+        <QuestionnaireView clientId={id} />
       )}
 
       {activeTab === 'pack' && (

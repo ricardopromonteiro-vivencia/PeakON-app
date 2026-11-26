@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
+import { TERMS_VERSION } from '../lib/terms';
 
 // ─── Logo PeakON (PNG original) ──────────────────────────────
 function PeakONLogo({ size = 'lg' }) {
@@ -253,6 +254,7 @@ export default function Login() {
   const [error, setError]           = useState('');
   const [showForgot, setShowForgot] = useState(false);
   const [signupDone, setSignupDone] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const navigate = useNavigate();
 
   if (showForgot) return <ForgotPassword onBack={() => setShowForgot(false)} />;
@@ -314,7 +316,13 @@ export default function Login() {
       }
     } else {
       // Signup
-      const options = { data: {} };
+      if (!acceptTerms) {
+        setError('Para criar conta tens de aceitar os Termos e Privacidade.');
+        setLoading(false);
+        return;
+      }
+      // terms_version segue nos metadados; a base grava a data/hora de aceitação
+      const options = { data: { terms_version: TERMS_VERSION } };
 
       if (tab === 'pt') {
         if (!ptAccessCode.trim()) {
@@ -408,6 +416,23 @@ export default function Login() {
             Esqueceste a palavra-passe?
           </button>
         </div>
+
+        {/* Termos (obrigatório para criar conta) */}
+        <label className="flex items-start gap-3 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={acceptTerms}
+            onChange={e => { setAcceptTerms(e.target.checked); setError(''); }}
+            className="w-5 h-5 mt-0.5 accent-primary flex-shrink-0"
+          />
+          <span className="text-xs text-on-surface-variant leading-relaxed">
+            Li e aceito os{' '}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary font-bold underline">
+              Termos &amp; Privacidade
+            </a>
+            . <span className="opacity-70">(Obrigatório para criar conta.)</span>
+          </span>
+        </label>
 
         {/* Erros */}
         {error && (

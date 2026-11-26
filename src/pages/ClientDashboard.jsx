@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { getClientPack } from '../lib/packs';
+import { getClientTimeline } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import PackStatus from '../components/packs/PackStatus';
 import PackTransactions from '../components/packs/PackTransactions';
 import ClientPlan from '../components/plan/ClientPlan';
+import TimelineItem from '../components/TimelineItem';
+import ExportPdfButton from '../components/ExportPdfButton';
 
-export default function ClientDashboard() {
+// view: 'timeline' (página inicial) ou 'pack' (Pack, Plano e Histórico de pack)
+export default function ClientDashboard({ view = 'timeline' }) {
   const { user, userProfile } = useAppStore();
+  const navigate = useNavigate();
   const [clientId, setClientId]       = useState(null);
   const [planEntries, setPlanEntries] = useState([]);
   const [pack, setPack]               = useState(null);
+  const [timeline, setTimeline]       = useState([]);
   const [loading, setLoading]         = useState(true);
   const [activeTab, setActiveTab]     = useState('pack');
   const [error, setError]             = useState('');
@@ -34,8 +41,9 @@ export default function ClientDashboard() {
         const cId = userRow.linked_client_id;
         setClientId(cId);
 
-        const [packData, { data: plansData }] = await Promise.all([
+        const [packData, timelineData, { data: plansData }] = await Promise.all([
           getClientPack(cId),
+          getClientTimeline(cId),
           supabase
             .from('client_plans')
             .select('*, workout_plans(id, name, description)')
@@ -44,6 +52,7 @@ export default function ClientDashboard() {
         ]);
 
         setPack(packData);
+        setTimeline(timelineData);
         setPlanEntries(plansData || []);
       } catch (e) {
         setError('Erro ao carregar dados: ' + e.message);
@@ -83,7 +92,8 @@ export default function ClientDashboard() {
 
       {!error && (
         <>
-          {/* Tabs */}
+          {/* Tabs (só na vista Pack; a Timeline tem a sua própria página) */}
+          {view === 'pack' && (
           <div className="flex gap-2 bg-surface-container rounded-2xl p-1.5">
             {[
               { key: 'pack',    label: 'Pack',      icon: 'confirmation_number' },
@@ -104,8 +114,67 @@ export default function ClientDashboard() {
               </button>
             ))}
           </div>
+          )}
 
-          {activeTab === 'pack' && (
+          {view === 'timeline' && (
+            <div className="space-y-6">
+              {/* Registar */}
+              <div className="flex gap-3">
+                <button onClick={() => navigate('/me/workout')} className="flex-1 py-4 bg-primary text-on-primary rounded-[1.2rem] font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-transform flex flex-col items-center justify-center gap-2">
+                  <span className="material-symbols-outlined text-3xl">fitness_center</span>
+                  Treino
+                </button>
+                <button onClick={() => navigate('/me/progress')} className="flex-1 py-4 bg-secondary-container text-on-secondary-container rounded-[1.2rem] font-black text-xs uppercase tracking-widest shadow-lg shadow-secondary-container/20 active:scale-95 transition-transform flex flex-col items-center justify-center gap-2">
+                  <span className="material-symbols-outlined text-3xl">scale</span>
+                  Peso
+                </button>
+                <button onClick={() => navigate('/me/photo')} className="flex-1 py-4 bg-surface-container-high text-primary border border-outline-variant/10 rounded-[1.2rem] font-black text-xs uppercase tracking-widest shadow-sm active:scale-95 transition-transform flex flex-col items-center justify-center gap-2">
+                  <span className="material-symbols-outlined text-3xl">add_a_photo</span>
+                  Foto
+                </button>
+              </div>
+
+              {/* Histórico de evolução */}
+              <button
+                onClick={() => navigate('/me/progress/history')}
+                className="w-full bg-gradient-to-r from-[#00677f] to-[#00a9d4] text-white rounded-2xl p-5 shadow-xl active:scale-95 transition-transform flex items-center justify-between"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                    <span className="material-symbols-outlined text-2xl">trending_up</span>
+                  </div>
+                  <div className="text-left">
+                    <p className="font-black text-sm uppercase tracking-wider">Ver Histórico Completo</p>
+                    <p className="text-xs opacity-80">Evolução detalhada e comparações</p>
+                  </div>
+                </div>
+                <span className="material-symbols-outlined">chevron_right</span>
+              </button>
+
+              <ExportPdfButton clientId={clientId} clientName={userProfile?.name} />
+
+              <section className="relative pt-2">
+                <div className="timeline-track opacity-20"></div>
+                <div className="space-y-6">
+                  {timeline.length === 0 ? (
+                    <div className="pl-12">
+                      <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/10 shadow-sm text-center">
+                        <span className="material-symbols-outlined text-4xl text-outline mb-2">history</span>
+                        <p className="text-primary font-bold">Nenhum registo ainda</p>
+                        <p className="text-on-surface-variant text-sm mt-1">Regista o teu primeiro treino, peso ou foto.</p>
+                      </div>
+                    </div>
+                  ) : (
+                    timeline.map((item) => (
+                      <TimelineItem key={`${item.type}-${item.id}`} item={item} />
+                    ))
+                  )}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {view === 'pack' && activeTab === 'pack' && (
             <PackStatus pack={pack} onViewHistory={() => setActiveTab('history')} />
           )}
 

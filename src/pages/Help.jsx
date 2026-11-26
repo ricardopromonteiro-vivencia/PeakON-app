@@ -217,30 +217,55 @@ export default function Help() {
           <p>Se não receberes o email, verifica a pasta de spam ou contacta-nos em <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary font-bold">{CONTACT_EMAIL}</a>.</p>
         </Section>
 
-        <Section icon="key" title="Não tenho código de convite (aluno)">
-          <p>O código de convite é gerado pelo teu Personal Trainer quando cria o teu perfil na app.</p>
-          <p>Contacta o teu PT para que te envie o código. Cada código só pode ser usado uma vez.</p>
+        <Section icon="history" title="O que posso fazer na Timeline (aluno)">
+          <p>A <strong className="text-primary">Timeline</strong> é a tua página inicial. Mostra por ordem cronológica os treinos, pesos, fotos, medidas e planos que ficaram registados.</p>
+          <p>Podes registar tu próprio:</p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong className="text-primary">Treino:</strong> escolhe um dos teus planos e indica séries, repetições (ou tempo) e carga de cada exercício, ou faz um treino livre só com título e notas.</li>
+            <li><strong className="text-primary">Peso:</strong> com notas opcionais.</li>
+            <li><strong className="text-primary">Foto de evolução:</strong> da galeria ou da câmara.</li>
+          </ul>
+          <p>O teu PT recebe um aviso sempre que registas um treino, peso ou foto. As <strong className="text-primary">medidas corporais</strong> e a <strong className="text-primary">composição avançada</strong> são registadas só pelo teu PT. Tu consegues vê-las no histórico.</p>
         </Section>
 
-        <Section icon="person_add" title="Sou PT e quero registar-me">
-          <p>Para te registares como Personal Trainer precisas de um <strong className="text-primary">código de acesso</strong> fornecido pelo administrador da plataforma.</p>
-          <p>Contacta-nos em <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary font-bold">{CONTACT_EMAIL}</a> para receberes o teu código.</p>
+        <Section icon="trending_up" title="Onde vejo o histórico de evolução">
+          <p>Na Timeline, toca em <strong className="text-primary">"Ver Histórico Completo"</strong>. Tens três separadores: Peso (com gráfico de evolução), Medidas e Composição, com a diferença face ao registo anterior.</p>
+          <p>O PT vê o mesmo histórico na ficha de cada aluno e também pode registar peso, medidas, composição, fotos e treinos por ti.</p>
+        </Section>
+
+        <Section icon="picture_as_pdf" title="Como exporto os meus dados em PDF">
+          <p>Na Timeline (aluno) ou na ficha do aluno (PT), toca em <strong className="text-primary">"Exportar PDF"</strong>. O ficheiro é descarregado para o teu dispositivo.</p>
+          <p>O PDF inclui os dados do aluno, o histórico de evolução (peso, medidas e composição), o pack ativo com todos os movimentos e os planos de treino com os pesos atingidos. As fotos só entram se marcares <strong className="text-primary">"Incluir fotos (antes e depois)"</strong>: vão a primeira e a mais recente. Se incluíres fotos, guarda o ficheiro com cuidado.</p>
         </Section>
 
         <Section icon="confirmation_number" title="Como funcionam os packs de aulas">
           <p>O teu PT cria um pack com um número de aulas definido. Cada vez que realizas uma sessão, o PT desconta uma aula do teu saldo.</p>
-          <p>Podes ver o teu saldo atual e o histórico completo na tab <strong className="text-primary">Pack</strong> do teu dashboard.</p>
-          <p>Se as aulas não forem todas usadas num ciclo e o pack estiver com renovação automática, o saldo acumula para o próximo ciclo.</p>
+          <p>O saldo, o plano e o histórico de movimentos estão na página <strong className="text-primary">Pack</strong> (barra inferior).</p>
+          <p>Se o pack estiver com renovação automática (semanal ou mensal), as aulas que sobrarem acumulam para o ciclo seguinte.</p>
+        </Section>
+
+        <Section icon="calendar_month" title="Como peço uma sessão na Agenda (aluno)">
+          <p>Na <strong className="text-primary">Agenda</strong>, escolhe um horário livre e envia o pedido. O PT recebe um aviso e aprova ou recusa. Quando decidir, recebes uma notificação com o resultado.</p>
         </Section>
 
         <Section icon="notifications_off" title="Não estou a receber notificações">
-          <p>As notificações push estão atualmente em desenvolvimento e serão ativadas numa versão futura da app.</p>
-          <p>Para já, verifica regularmente a app para acompanhar as atualizações do teu PT.</p>
+          <p>Os avisos no telemóvel têm de ser ativados em cada dispositivo. Abre o <strong className="text-primary">menu (canto superior esquerdo) → Notificações</strong> e toca em <strong>"Ativar neste dispositivo"</strong>. Depois usa <strong>"Enviar teste"</strong> para confirmar.</p>
+          <p>Se não funcionar, verifica:</p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong className="text-primary">Bloqueadas:</strong> se aparecer "Notificações bloqueadas", ativa-as nas definições do browser ou do telemóvel para este site e volta a abrir a app.</li>
+            <li><strong className="text-primary">iPhone:</strong> só funcionam com a app instalada. Em Safari, usa Partilhar → "Adicionar ao Ecrã Principal", abre a app a partir desse ícone e ativa as notificações.</li>
+            <li><strong className="text-primary">Outro dispositivo:</strong> se entraste com outra conta no mesmo telemóvel, ativa de novo, porque os avisos seguem a conta com sessão iniciada.</li>
+            <li><strong className="text-primary">Poupança de bateria:</strong> alguns telemóveis Android restringem apps em segundo plano. Retira essa restrição para o browser ou para a PeakON.</li>
+          </ul>
+          <p>Mesmo sem push, os avisos ficam sempre guardados na lista de Notificações dentro da app.</p>
+          <p>Recebes demasiados avisos? Em <strong className="text-primary">Perfil → Notificações</strong> escolhes que tipos queres receber (por exemplo, o PT pode desligar os avisos de peso ou foto dos alunos e manter só os pedidos de marcação). Os avisos desligados não chegam à lista nem ao telemóvel.</p>
         </Section>
-
         <Section icon="delete_forever" title="Como elimino a minha conta">
           <p>Vai a <strong className="text-primary">Perfil → Definições → Zona de Perigo</strong> e clica em <strong>"Eliminar Conta Permanentemente"</strong>.</p>
-          <p>Terás de escrever <strong className="text-primary">ELIMINAR</strong> para confirmar. Esta ação é irreversível e apaga todos os teus dados.</p>
+          <p>Terás de escrever <strong className="text-primary">ELIMINAR</strong> para confirmar. Esta ação é irreversível e apaga todos os teus dados, incluindo as fotos.</p>
+          <p><strong className="text-primary">Aluno:</strong> são apagados a conta, a ficha e todos os registos (peso, medidas, fotos, treinos e pack). O teu PT recebe um aviso.</p>
+          <p><strong className="text-primary">Personal Trainer:</strong> se tiveres alunos com conta na app não podes eliminar a conta sozinho. Contacta <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary font-bold">{CONTACT_EMAIL}</a>.</p>
+          <p>A conta de administrador não pode ser eliminada pela app.</p>
         </Section>
       </div>
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { supabase } from '../lib/supabase';
 
@@ -352,7 +353,7 @@ function PTStats({ userId }) {
 }
 
 // ─── Definições ───────────────────────────────────────────────
-function DeleteAccountModal({ onClose, onConfirm, loading }) {
+function DeleteAccountModal({ onClose, onConfirm, loading, error }) {
   const [typed, setTyped] = useState('');
   const CONFIRM_WORD = 'ELIMINAR';
   const isValid = typed.trim().toUpperCase() === CONFIRM_WORD;
@@ -392,6 +393,12 @@ function DeleteAccountModal({ onClose, onConfirm, loading }) {
           />
         </div>
 
+        {error && (
+          <div className="bg-error/10 text-error text-xs font-bold px-4 py-3 rounded-2xl border border-error/20 mb-4">
+            {error}
+          </div>
+        )}
+
         <div className="flex gap-3">
           <button
             onClick={onClose}
@@ -412,28 +419,61 @@ function DeleteAccountModal({ onClose, onConfirm, loading }) {
   );
 }
 
+// Tipos de aviso que cada função pode desligar (chaves iguais às do trigger na base de dados)
+const NOTIFICATION_OPTIONS = {
+  pt: [
+    { key: 'booking_request', label: 'Pedidos de marcação',  desc: 'Quando um aluno pede uma sessão' },
+    { key: 'client_workout',  label: 'Treinos dos alunos',   desc: 'Quando um aluno regista um treino' },
+    { key: 'client_weight',   label: 'Pesos dos alunos',     desc: 'Quando um aluno regista o peso' },
+    { key: 'client_photo',    label: 'Fotos dos alunos',     desc: 'Quando um aluno adiciona uma foto' },
+  ],
+  client: [
+    { key: 'booking_decision', label: 'Respostas às marcações', desc: 'Quando o PT aprova ou recusa um pedido' },
+    { key: 'new_plan',         label: 'Novos planos',           desc: 'Quando o PT te atribui um plano' },
+  ],
+};
+
 function SettingsSection({ signOut, userId }) {
-  const [notifSessions, setNotifSessions] = useState(true);
-  const [notifPack, setNotifPack]         = useState(true);
+  const { userProfile, updateProfile } = useAppStore();
+  const notifOptions = NOTIFICATION_OPTIONS[userProfile?.role] || [];
+  const prefs = userProfile?.notification_prefs || {};
+  const [prefError, setPrefError] = useState('');
   const [showDelete, setShowDelete]       = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError]     = useState('');
 
+  // A eliminação corre no servidor (Edge Function): apaga dados, fotos e a conta de acesso.
   const handleDeleteAccount = async () => {
     setDeleteLoading(true);
+    setDeleteError('');
     try {
-      // Apaga os dados do utilizador da tabela users
-      // (CASCADE apaga dados relacionados conforme configurado no Supabase)
-      await supabase.from('users').delete().eq('id', userId);
-      // Apaga a conta de autenticação
-      await supabase.auth.admin?.deleteUser?.(userId);
-      // Faz logout (o trigger de auth limpará a sessão)
+      const { error } = await supabase.functions.invoke('delete-account', { body: { confirm: 'ELIMINAR' } });
+      if (error) {
+        let message = 'Não foi possível eliminar a conta. Tenta novamente ou contacta o suporte.';
+        try {
+          const body = await error.context?.json?.();
+          if (body?.error) message = body.error;
+        } catch { /* resposta sem corpo legível: fica a mensagem genérica */ }
+        setDeleteError(message);
+        return;
+      }
       await signOut();
-    } catch (e) {
-      // Mesmo que o delete admin falhe (sem permissão client-side),
-      // o signOut garante que o utilizador sai e pode contactar o suporte
-      await signOut();
+    } catch {
+      setDeleteError('Sem ligação ao servidor. Tenta novamente.');
     } finally {
       setDeleteLoading(false);
+    }
+  };
+  // Só se guarda o que está desligado; sem escolha = ligado
+  const togglePref = async (key) => {
+    const previous = prefs;
+    const next = { ...prefs, [key]: prefs[key] === false };
+    setPrefError('');
+    updateProfile({ notification_prefs: next });
+    const { error } = await supabase.from('users').update({ notification_prefs: next }).eq('id', userId);
+    if (error) {
+      updateProfile({ notification_prefs: previous });
+      setPrefError('Não foi possível guardar a preferência. Tenta novamente.');
     }
   };
 
@@ -457,28 +497,27 @@ function SettingsSection({ signOut, userId }) {
       {/* Modal de eliminação */}
       {showDelete && (
         <DeleteAccountModal
-          onClose={() => setShowDelete(false)}
+          onClose={() => { setShowDelete(false); setDeleteError(''); }}
           onConfirm={handleDeleteAccount}
           loading={deleteLoading}
+          error={deleteError}
         />
       )}      <div className="bg-surface-container-low rounded-[2rem] p-5 border border-outline-variant/10">
         <p className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60 mb-3">
           Notificações
         </p>
-        <Toggle
-          label="Sessões agendadas"
-          desc="Lembrete antes de uma sessão"
-          value={notifSessions}
-          onChange={setNotifSessions}
-        />
-        <Toggle
-          label="Pack de aulas"
-          desc="Aviso quando o aluno tem poucas aulas"
-          value={notifPack}
-          onChange={setNotifPack}
-        />
+        {notifOptions.map((o) => (
+          <Toggle
+            key={o.key}
+            label={o.label}
+            desc={o.desc}
+            value={prefs[o.key] !== false}
+            onChange={() => togglePref(o.key)}
+          />
+        ))}
+        {prefError && <p className="text-error text-xs font-bold mt-2">{prefError}</p>}
         <p className="text-[10px] text-on-surface-variant/40 mt-3">
-          As notificações push serão ativadas numa versão futura.
+          Para receber avisos no telemóvel, ativa-os em Menu → Notificações.
         </p>
       </div>
 
@@ -506,7 +545,8 @@ function SettingsSection({ signOut, userId }) {
         Sair da Conta
       </button>
 
-      {/* Zona de perigo */}
+      {/* Zona de perigo (a conta de administrador não pode ser eliminada) */}
+      {userProfile?.role !== 'admin' && (
       <div className="bg-error/5 rounded-[2rem] p-5 border border-error/15 space-y-3">
         <p className="text-[10px] font-black uppercase tracking-widest text-error/70 mb-1 flex items-center gap-2">
           <span className="material-symbols-outlined text-sm">warning</span>
@@ -524,6 +564,7 @@ function SettingsSection({ signOut, userId }) {
           Eliminar Conta Permanentemente
         </button>
       </div>
+      )}
     </div>
   );
 }
@@ -533,6 +574,7 @@ export default function Profile() {
   const { user, userProfile, updateProfile, signOut } = useAppStore();
   const [activeTab, setActiveTab] = useState('perfil');
   const role = userProfile?.role || 'client';
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-6 pb-8">
@@ -564,6 +606,25 @@ export default function Profile() {
           {role === 'pt' ? 'Personal Trainer' : 'Atleta'}
         </span>
       </div>
+
+      {/* Questionário de saúde (aluno) */}
+      {role === 'client' && userProfile?.linked_client_id && (
+        <button
+          onClick={() => navigate('/me/questionnaire')}
+          className="w-full bg-surface-container-low rounded-[2rem] p-5 border border-outline-variant/10 flex items-center justify-between active:scale-95 transition-transform"
+        >
+          <div className="flex items-center gap-3 text-left">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <span className="material-symbols-outlined text-primary">health_and_safety</span>
+            </div>
+            <div>
+              <p className="font-black text-primary text-sm">Questionário de Saúde</p>
+              <p className="text-on-surface-variant text-xs">Opcional. Vê, edita ou apaga as tuas respostas.</p>
+            </div>
+          </div>
+          <span className="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+        </button>
+      )}
 
       {/* Stats do PT */}
       {role === 'pt' && <PTStats userId={user?.id} />}

@@ -32,6 +32,34 @@ export default function TimelineItem({ item }) {
             <span className="text-on-surface-variant text-[10px] font-black uppercase tracking-widest whitespace-nowrap bg-surface-container-high px-2 py-1 rounded-md">{date}</span>
           </div>
           {item.notes && <p className="text-on-surface-variant text-sm mt-1 font-medium leading-relaxed">{item.notes}</p>}
+
+          {item.exercises?.length > 0 && (
+            <div className="mt-3">
+              <div className="space-y-1.5">
+                {item.exercises.slice(0, expanded ? item.exercises.length : 3).map((e) => (
+                  <div key={e.id} className="bg-surface rounded-xl px-3 py-2 flex items-center justify-between gap-3">
+                    <span className="text-primary text-xs font-bold truncate">{e.exercises?.name || 'Exercício'}</span>
+                    <span className="text-on-surface-variant text-xs font-bold whitespace-nowrap">
+                      {[
+                        e.sets_completed != null ? `${e.sets_completed}×` : null,
+                        e.execution_type === 'time' ? e.duration_completed : e.reps_completed,
+                        e.weight_used != null ? `${e.weight_used} kg` : null,
+                      ].filter(Boolean).join(' ') || '-'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {item.exercises.length > 3 && (
+                <button
+                  onClick={() => setExpanded((v) => !v)}
+                  className="mt-2 text-primary text-xs font-black uppercase tracking-widest flex items-center gap-1 hover:opacity-70 transition-opacity"
+                >
+                  <span className={`material-symbols-outlined text-sm transition-transform ${expanded ? 'rotate-180' : ''}`}>expand_more</span>
+                  {expanded ? 'Ver menos' : `Ver mais ${item.exercises.length - 3} exercícios`}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -98,7 +126,14 @@ export default function TimelineItem({ item }) {
             <span className="text-on-surface-variant text-[10px] font-black uppercase tracking-widest bg-surface-container-high px-2 py-1 rounded-md">{date}</span>
           </div>
           <div className="rounded-[1.2rem] overflow-hidden aspect-square border border-outline-variant/5">
-            <img src={item.image_url} alt="Evolução Visual" className="w-full h-full object-cover" />
+            {item.signed_url ? (
+              <img src={item.signed_url} alt="Evolução Visual" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center text-on-surface-variant">
+                <span className="material-symbols-outlined text-4xl mb-1">image_not_supported</span>
+                <span className="text-xs font-bold">Foto indisponível</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

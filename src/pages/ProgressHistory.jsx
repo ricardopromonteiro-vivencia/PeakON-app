@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { useTargetClient } from '../lib/useTargetClient';
 
 export default function ProgressHistory() {
-  const { id } = useParams();
+  const { clientId: id } = useTargetClient();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [progressData, setProgressData] = useState({
@@ -136,6 +137,59 @@ function TabButton({ active, onClick, icon, label, count }) {
   );
 }
 
+// Gráfico de linha do peso (SVG simples, sem bibliotecas). `data` vem do mais recente para o mais antigo.
+function WeightChart({ data }) {
+  const points = [...data]
+    .reverse()
+    .map((d) => ({ weight: Number(d.weight), date: new Date(d.created_at) }))
+    .filter((p) => Number.isFinite(p.weight));
+  if (points.length < 2) return null;
+
+  const W = 320, H = 150, padL = 36, padR = 14, padT = 16, padB = 26;
+  const min = Math.min(...points.map((p) => p.weight));
+  const max = Math.max(...points.map((p) => p.weight));
+  const span = max - min || 1;
+  const lo = min - span * 0.15;
+  const hi = max + span * 0.15;
+  const x = (i) => padL + (i * (W - padL - padR)) / (points.length - 1);
+  const y = (w) => padT + ((hi - w) * (H - padT - padB)) / (hi - lo);
+
+  const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.weight).toFixed(1)}`).join(' ');
+  const area = `${padL},${H - padB} ${line} ${x(points.length - 1).toFixed(1)},${H - padB}`;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const change = last.weight - first.weight;
+  const short = (d) => d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' });
+
+  return (
+    <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant/10">
+      <div className="flex items-start justify-between mb-3">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60">Evolução do peso</p>
+          <p className="text-2xl font-black text-primary">
+            {change > 0 ? '+' : ''}{change.toFixed(1)} <span className="text-sm text-on-surface-variant">kg</span>
+          </p>
+        </div>
+        <p className="text-[10px] font-bold text-on-surface-variant text-right">
+          {short(first.date)} – {short(last.date)}
+        </p>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Gráfico da evolução do peso">
+        <text x={padL - 6} y={y(max) + 3} textAnchor="end" fontSize="9" fill="#6b7280">{max}</text>
+        <text x={padL - 6} y={y(min) + 3} textAnchor="end" fontSize="9" fill="#6b7280">{min}</text>
+        <line x1={padL} x2={W - padR} y1={y(max)} y2={y(max)} stroke="#00677f" strokeOpacity="0.12" />
+        <line x1={padL} x2={W - padR} y1={y(min)} y2={y(min)} stroke="#00677f" strokeOpacity="0.12" />
+        <polygon points={area} fill="#00677f" fillOpacity="0.08" />
+        <polyline points={line} fill="none" stroke="#00677f" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {points.map((p, i) => (
+          <circle key={i} cx={x(i)} cy={y(p.weight)} r={i === points.length - 1 ? 4 : 2.5} fill="#00677f" />
+        ))}
+        <text x={x(0)} y={H - 8} textAnchor="start" fontSize="9" fill="#6b7280">{short(first.date)}</text>
+        <text x={x(points.length - 1)} y={H - 8} textAnchor="end" fontSize="9" fill="#6b7280">{short(last.date)}</text>
+      </svg>
+    </div>
+  );
+}
 function WeightHistory({ data }) {
   if (data.length === 0) {
     return <EmptyState message="Sem registos de peso" />;
@@ -143,6 +197,7 @@ function WeightHistory({ data }) {
 
   return (
     <div className="space-y-3">
+      <WeightChart data={data} />
       {data.map((entry, index) => {
         const previous = data[index + 1];
         const diff = previous ? entry.weight - previous.weight : null;

@@ -1,9 +1,10 @@
 import React, { useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { uploadPhotoAndLog } from '../lib/api';
+import { useTargetClient } from '../lib/useTargetClient';
 
 export default function LogPhoto() {
-  const { id } = useParams();
+  const { clientId, homePath } = useTargetClient();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -62,8 +63,8 @@ export default function LogPhoto() {
     if (!file) return;
     setLoading(true);
     try {
-      await uploadPhotoAndLog(id, file);
-      navigate(`/client/${id}`, { replace: true });
+      await uploadPhotoAndLog(clientId, file);
+      navigate(homePath, { replace: true });
     } catch (e) {
       alert("Certifica-te que criaste o bucket 'photos' no Supabase Storage: " + e.message);
     }

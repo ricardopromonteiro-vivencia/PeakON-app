@@ -24,6 +24,18 @@ import AdminClientView from './pages/AdminClientView';
 import Terms from './pages/Terms';
 import Help from './pages/Help';
 import Notifications from './pages/Notifications';
+import TermsGate from './components/TermsGate';
+import Questionnaire from './pages/Questionnaire';
+import { TERMS_VERSION } from './lib/terms';
+
+// Termos fora da app (ecrã de login e de aceitação, onde não há menu nem barra inferior)
+function StandaloneTerms() {
+  return (
+    <div className="bg-surface min-h-screen max-w-md mx-auto px-6 pt-8 pb-8">
+      <Terms />
+    </div>
+  );
+}
 
 // Sessão válida mas sem perfil: em vez de ficar eternamente a carregar, explica e dá saída.
 function ProfileUnavailable({ status, onRetry, onSignOut }) {
@@ -119,11 +131,25 @@ export default function App() {
   }
 
   const role = userProfile?.role || 'client';
+  // Quem ainda não aceitou a versão atual dos Termos vê primeiro o ecrã de aceitação (admin fica de fora)
+  const needsTerms = !!session && role !== 'admin' && userProfile?.terms_version !== TERMS_VERSION;
+  // Aluno com ficha associada que ainda não viu o questionário de saúde (aparece uma vez, é opcional)
+  const needsQuestionnaire = !needsTerms && !!session && role === 'client' && !!userProfile?.linked_client_id && !userProfile?.questionnaire_prompted_at;
 
   return (
     <BrowserRouter>
       <Routes>
-        {session ? (
+        {session && needsTerms ? (
+          <>
+            <Route path="/terms" element={<StandaloneTerms />} />
+            <Route path="*" element={<TermsGate />} />
+          </>
+        ) : session && needsQuestionnaire ? (
+          <>
+            <Route path="/terms" element={<StandaloneTerms />} />
+            <Route path="*" element={<Questionnaire onboarding />} />
+          </>
+        ) : session ? (
           <Route element={<Layout />}>
             {role === 'admin' && (
               <>
@@ -158,7 +184,13 @@ export default function App() {
 
             {role === 'client' && (
               <>
-                <Route path="/" element={<ClientDashboard />} />
+                <Route path="/" element={<ClientDashboard key="timeline" view="timeline" />} />
+                <Route path="/pack" element={<ClientDashboard key="pack" view="pack" />} />
+                <Route path="/me/workout" element={<LogWorkout />} />
+                <Route path="/me/progress" element={<LogProgress />} />
+                <Route path="/me/progress/history" element={<ProgressHistory />} />
+                <Route path="/me/photo" element={<LogPhoto />} />
+                <Route path="/me/questionnaire" element={<Questionnaire />} />
                 <Route path="/agenda" element={<Agenda />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/notifications" element={<Notifications />} />
@@ -172,6 +204,7 @@ export default function App() {
         ) : (
           <>
             <Route path="/login" element={<Login />} />
+            <Route path="/terms" element={<StandaloneTerms />} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </>
         )}

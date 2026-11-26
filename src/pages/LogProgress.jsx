@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { useTargetClient } from '../lib/useTargetClient';
 
 // ─── Definição de todas as medidas ───────────────────────────
 const WEIGHT_FIELD = {
@@ -108,7 +109,7 @@ function MetricField({ field, value, onChange }) {
 
 // ─── Página principal ─────────────────────────────────────────
 export default function LogProgress() {
-  const { id } = useParams();
+  const { clientId: id, isClient, homePath } = useTargetClient();
   const navigate = useNavigate();
 
   const [weight, setWeight]       = useState('');
@@ -126,7 +127,8 @@ export default function LogProgress() {
   const filledMetrics = Object.values(metrics).filter(v => v !== '' && v != null).length;
   const filledComposition = Object.values(composition).filter(v => v !== '' && v != null).length;
   const hasWeight = weight !== '';
-  const canSave = hasWeight || filledMetrics > 0 || filledComposition > 0;
+  // O aluno só regista peso; medidas e composição avançada são do PT.
+  const canSave = hasWeight || (!isClient && (filledMetrics > 0 || filledComposition > 0));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -149,7 +151,7 @@ export default function LogProgress() {
         if (v !== '' && v != null) metricsToSave[k] = parseFloat(v);
       });
 
-      if (Object.keys(metricsToSave).length > 0) {
+      if (!isClient && Object.keys(metricsToSave).length > 0) {
         const { error: mErr } = await supabase
           .from('body_metrics')
           .insert([{ client_id: id, ...metricsToSave, notes: notes || null }]);
@@ -169,14 +171,14 @@ export default function LogProgress() {
         }
       });
 
-      if (Object.keys(compositionToSave).length > 0) {
+      if (!isClient && Object.keys(compositionToSave).length > 0) {
         const { error: cErr } = await supabase
           .from('body_composition')
           .insert([{ client_id: id, ...compositionToSave, notes: notes || null }]);
         if (cErr) throw cErr;
       }
 
-      navigate(`/client/${id}`, { replace: true });
+      navigate(homePath, { replace: true });
     } catch (e) {
       setError('Erro ao guardar: ' + e.message);
     } finally {
@@ -194,11 +196,12 @@ export default function LogProgress() {
         </button>
         <div>
           <h2 className="text-3xl font-black text-primary font-headline tracking-tighter">Registar Evolução</h2>
-          <p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest mt-0.5">Peso e medidas corporais</p>
+          <p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest mt-0.5">{isClient ? 'Peso' : 'Peso e medidas corporais'}</p>
         </div>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs (o aluno só regista peso, por isso não vê Medidas nem Avançado) */}
+      {!isClient && (
       <div className="flex bg-surface-container rounded-full p-1 overflow-x-auto">
         <button onClick={() => setActiveTab('weight')}
           className={`flex-1 py-3 px-4 text-xs font-bold uppercase tracking-wider rounded-full transition-colors whitespace-nowrap ${activeTab === 'weight' ? 'bg-[#00677f] text-white shadow-md' : 'text-on-surface-variant'}`}>
@@ -227,6 +230,7 @@ export default function LogProgress() {
           )}
         </button>
       </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Tab: Peso */}
@@ -258,11 +262,13 @@ export default function LogProgress() {
               />
             </div>
 
-            <button type="button" onClick={() => setActiveTab('measures')}
-              className="w-full py-3 border border-dashed border-[#00677f]/40 rounded-2xl text-[#00677f] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#00677f]/5 transition-colors">
-              <span className="material-symbols-outlined">straighten</span>
-              Adicionar medidas corporais
-            </button>
+            {!isClient && (
+              <button type="button" onClick={() => setActiveTab('measures')}
+                className="w-full py-3 border border-dashed border-[#00677f]/40 rounded-2xl text-[#00677f] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#00677f]/5 transition-colors">
+                <span className="material-symbols-outlined">straighten</span>
+                Adicionar medidas corporais
+              </button>
+            )}
           </div>
         )}
 

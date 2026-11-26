@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const LAST_UPDATED = '15 de setembro de 2026';
+const LAST_UPDATED = '26 de novembro de 2026';
 const APP_NAME     = 'PeakON';
 const CONTACT_EMAIL = 'peakon.app@gmail.com';
 
@@ -155,45 +155,85 @@ export default function Terms() {
       <Section icon="shield" title="5. Proteção de Dados (RGPD)">
         <P>
           A {APP_NAME} cumpre o <strong className="text-primary">Regulamento Geral sobre a Proteção de Dados
-          (RGPD — Regulamento UE 2016/679)</strong>.
+          (RGPD — Regulamento UE 2016/679)</strong>. O Personal Trainer que gere os teus dados e a {APP_NAME}
+          tratam-nos para as finalidades indicadas abaixo.
         </P>
 
         <p className="font-black text-primary text-xs uppercase tracking-widest mt-2">Dados que recolhemos</p>
         <ul className="space-y-2">
-          <Li>Email e password (para autenticação).</Li>
-          <Li>Nome e foto de perfil (opcional, fornecidos pelo utilizador).</Li>
-          <Li>Dados de treino: peso, medidas corporais, fotos de progresso, registos de sessões.</Li>
-          <Li>Dados de pacotes de aulas: histórico de transações.</Li>
+          <Li><strong>Conta:</strong> email, palavra-passe (guardada de forma protegida), nome, foto de perfil (opcional) e função (aluno, PT ou administrador).</Li>
+          <Li><strong>Evolução física:</strong> peso, medidas corporais, composição corporal (massa gorda, massa magra, hidratação, pregas cutâneas, metabolismo) e fotos de progresso. Estes dados podem ser registados por ti ou pelo teu PT.</Li>
+          <Li><strong>Treino:</strong> sessões registadas (com os exercícios, séries, repetições ou tempo e cargas que indicares), planos atribuídos, cargas de referência e cargas atingidas em cada exercício.</Li>
+          <Li><strong>Packs de aulas:</strong> saldo, renovações e histórico de movimentos.</Li>
+          <Li><strong>Agenda:</strong> pedidos de marcação, horários e respetivas decisões.</Li>
+          <Li><strong>Notificações:</strong> avisos enviados dentro da app (por exemplo, o teu PT é avisado quando registas um treino, peso ou foto) e, se ativares, os dados técnicos do dispositivo necessários para o push (endereço do serviço de push do teu browser, chaves de cifragem e tipo de browser).</Li>
+          <Li><strong>Aceitação destes termos:</strong> a data e a versão dos Termos que aceitaste.</Li>
+          <Li><strong>Segurança:</strong> registo de tentativas de início de sessão (email, endereço IP e tipo de browser) para detetar acessos suspeitos.</Li>
         </ul>
 
-        <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Finalidade do tratamento</p>
+        <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4">
+          <p className="text-primary font-black text-xs uppercase tracking-widest mb-2 flex items-center gap-2">
+            <span className="material-symbols-outlined text-sm">health_and_safety</span>
+            Dados relacionados com a saúde
+          </p>
+          <P>
+            Peso, medidas, composição corporal e fotos de progresso podem revelar informação sobre a tua saúde
+            e são tratados com especial cuidado. Só os registas ou aceitas que o teu PT os registe para
+            acompanhar a tua evolução, e podes deixar de o fazer a qualquer momento.
+          </P>
+        </div>
+
+        <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Quem pode ver os teus dados</p>
         <ul className="space-y-2">
-          <Li>Prestar o serviço de gestão de treino pessoal.</Li>
-          <Li>Permitir a comunicação entre PT e aluno dentro da plataforma.</Li>
-          <Li>Melhorar a experiência e funcionalidades da app.</Li>
+          <Li><strong>Tu:</strong> vês todos os teus registos na Timeline, no histórico de evolução, no pack e nos planos.</Li>
+          <Li><strong>O teu Personal Trainer:</strong> vê e gere os dados dos alunos que lhe estão associados. Não vê os de outros PTs.</Li>
+          <Li><strong>Administração da {APP_NAME}:</strong> pode consultar dados para suporte, gestão de contas e segurança.</Li>
+          <Li><strong>Outros alunos:</strong> não vêem os teus dados dentro da app. As fotos de progresso ficam num armazenamento privado e só abrem dentro da tua conta e da do teu PT, através de ligações temporárias (expiram em cerca de 1 hora). Se exportares um PDF com fotos, ele fica guardado no teu dispositivo e é da tua responsabilidade.</Li>
         </ul>
+        <P>
+          O que podes registar depende da tua função. Como aluno, registas treinos, peso e fotos. As medidas
+          corporais e a composição avançada são registadas pelo teu PT.
+        </P>
+
+        <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Finalidade e fundamento do tratamento</p>
+        <ul className="space-y-2">
+          <Li><strong>Execução do serviço</strong> de gestão de treino, packs e agenda entre PT e aluno.</Li>
+          <Li><strong>Consentimento</strong> para os dados relacionados com a saúde e para as notificações push, que podes retirar quando quiseres.</Li>
+          <Li><strong>Interesse legítimo</strong> na segurança da plataforma (registo de tentativas de acesso).</Li>
+        </ul>
+
+        <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Subcontratantes e transferências</p>
+        <P>
+          Os dados são alojados na <strong className="text-primary">Supabase</strong> (base de dados,
+          autenticação e armazenamento de ficheiros). As notificações push passam pelo serviço de push do teu
+          browser ou sistema (por exemplo Google, Apple ou Mozilla), que recebe apenas o aviso a entregar.
+          Não vendemos os teus dados nem os usamos para publicidade.
+        </P>
 
         <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Os teus direitos</p>
         <ul className="space-y-2">
-          <Li><strong>Acesso:</strong> podes consultar todos os dados que temos sobre ti.</Li>
-          <Li><strong>Retificação:</strong> podes corrigir dados incorretos ou incompletos.</Li>
-          <Li><strong>Eliminação:</strong> podes solicitar a eliminação da tua conta e dados ("direito ao esquecimento").</Li>
-          <Li><strong>Portabilidade:</strong> podes solicitar os teus dados num formato legível por máquina.</Li>
-          <Li><strong>Oposição:</strong> podes opor-te ao tratamento dos teus dados.</Li>
+          <Li><strong>Acesso:</strong> consultas os teus dados na app, a qualquer momento.</Li>
+          <Li><strong>Portabilidade:</strong> podes exportar em PDF os dados do aluno, o histórico de evolução, o histórico de pack e os planos, com o botão <em>Exportar PDF</em> na Timeline (aluno) ou na ficha do aluno (PT). Se precisares dos dados noutro formato legível por máquina, pede-nos por email.</Li>
+          <Li><strong>Retificação:</strong> podes corrigir dados incorretos ou incompletos, diretamente ou pedindo ao teu PT.</Li>
+          <Li><strong>Eliminação:</strong> podes eliminar a tua conta em Perfil → Zona de Perigo, ou pedir-nos que o façamos ("direito ao esquecimento"). Como aluno, a conta, a ficha e todos os registos e fotos são apagados e o teu PT é avisado. Um PT com alunos com conta na app tem de nos contactar para eliminar a conta.</Li>
+          <Li><strong>Oposição e limitação:</strong> podes opor-te ao tratamento ou pedir que seja limitado.</Li>
+          <Li><strong>Retirar o consentimento:</strong> podes desativar as notificações push no menu Notificações e pedir que deixemos de tratar dados de saúde, o que pode impedir o acompanhamento da tua evolução.</Li>
         </ul>
 
         <P>
           Para exercer qualquer destes direitos, envia um email para{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary font-bold underline">{CONTACT_EMAIL}</a>.
+          Podes também apresentar queixa à CNPD (ver ponto 8).
         </P>
 
         <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Retenção de dados</p>
         <P>
           Os dados são mantidos enquanto a conta estiver ativa. Após eliminação da conta, os dados pessoais
-          são apagados num prazo máximo de 30 dias, exceto quando exigido por obrigação legal.
+          são apagados num prazo máximo de 30 dias, exceto quando exigido por obrigação legal. Se o teu PT
+          eliminar a tua ficha antes de teres conta, os dados associados a essa ficha também são apagados.
+          O PDF que exportares fica guardado no teu dispositivo e passa a ser da tua responsabilidade.
         </P>
       </Section>
-
       {/* ── 6. Cookies e rastreamento ─────────────────────────── */}
       <Section icon="cookie" title="6. Cookies e Rastreamento">
         <P>
