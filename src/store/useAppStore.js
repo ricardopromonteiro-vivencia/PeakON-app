@@ -7,18 +7,35 @@ export const useAppStore = create((set, get) => ({
   user: null,
   session: null,
   userProfile: null,
+  profileStatus: null,
   unreadNotifications: 0,
   notificationUnsubscribe: null,
   notificationUserId: null,
 
+  // Tenta ler outra vez o perfil da sessão atual (botão "Tentar de novo")
+  reloadProfile: async () => {
+    const { session } = get();
+    if (session) await get().setSession(session);
+  },
+
   setSession: async (session) => {
     if (session?.user) {
-      const { data } = await supabase
+      // maybeSingle: se a linha não existir devolve null em vez de um erro 406 na consola.
+      const { data, error } = await supabase
         .from('users')
         .select('*')
         .eq('id', session.user.id)
-        .single();
-      set({ session, user: session.user, userProfile: data || null });
+        .maybeSingle();
+      // Num erro passageiro (rede, renovação do token) mantém o perfil que já tinha em vez de largar a app.
+      const previous = get().userProfile;
+      const profile = data || (error && previous?.id === session.user.id ? previous : null);
+      set({
+        session,
+        user: session.user,
+        userProfile: profile,
+        // 'missing' = a conta existe mas não tem linha em public.users; 'error' = a leitura falhou
+        profileStatus: profile ? 'ok' : error ? 'error' : 'missing',
+      });
 
       // Esta função corre também em cada renovação do token. Só subscreve uma vez por utilizador,
       // senão ficavam canais duplicados abertos. (Sem await entre a verificação e o set.)
@@ -41,6 +58,7 @@ export const useAppStore = create((set, get) => ({
         session: null, 
         user: null, 
         userProfile: null, 
+        profileStatus: null,
         unreadNotifications: 0,
         notificationUnsubscribe: null,
         notificationUserId: null,
@@ -73,6 +91,7 @@ export const useAppStore = create((set, get) => ({
       user: null, 
       session: null, 
       userProfile: null, 
+      profileStatus: null,
       unreadNotifications: 0,
       notificationUnsubscribe: null,
       notificationUserId: null,

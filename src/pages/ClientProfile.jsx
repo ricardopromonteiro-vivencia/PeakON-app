@@ -33,6 +33,11 @@ export default function ClientProfile() {
   };
 
   const handleDeleteClient = async () => {
+    // Apagar a ficha de um aluno que já criou conta deixava-o sem acesso (a base também recusa isto).
+    if (client.is_registered) {
+      alert('Este aluno já tem conta na app. Apagar a ficha deixava-o sem acesso, por isso não é permitido.');
+      return;
+    }
     if (!window.confirm(`Tens a certeza que queres eliminar ${client.name}? Esta ação é permanente e apagará todos os treinos e dados associados.`)) return;
     
     setLoading(true);
