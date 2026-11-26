@@ -135,6 +135,34 @@ export async function getBookingsByClient(clientId) {
   return data;
 }
 
+/**
+ * Avisa quando uma marcação muda (criada, aprovada, recusada, apagada).
+ * `column` é 'pt_id' (agenda do PT) ou 'client_id' (agenda do aluno).
+ * Devolve a função que cancela a subscrição.
+ */
+let bookingChannelSeq = 0;
+export function subscribeToBookings(column, value, onChange) {
+  const channel = supabase
+    .channel(`bookings:${column}:${value}:${++bookingChannelSeq}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'bookings', filter: `${column}=eq.${value}` },
+      () => onChange()
+    )
+    .subscribe();
+  return () => { supabase.removeChannel(channel); };
+}
+
+/**
+ * Chama onChange sempre que a app volta a ficar visível (reabrir o separador ou a app).
+ * Cobre o tempo em que a ligação em tempo real esteve parada, por exemplo com o telemóvel bloqueado.
+ */
+export function onAppVisible(onChange) {
+  const handler = () => { if (document.visibilityState === 'visible') onChange(); };
+  document.addEventListener('visibilitychange', handler);
+  return () => document.removeEventListener('visibilitychange', handler);
+}
+
 /** Busca reservas de um slot específico (para verificar sobreposições) */
 export async function getBookingsBySlot(availabilityId) {
   const { data, error } = await supabase

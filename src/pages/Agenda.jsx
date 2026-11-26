@@ -15,6 +15,8 @@ import {
   deleteSlot,
   getPTIdForClientUser,
   getSessionConfig,
+  subscribeToBookings,
+  onAppVisible,
   upsertSessionConfig,
   formatTime,
   getAllSessionConfigs,
@@ -113,6 +115,13 @@ function PTAgenda({ user }) {
   useEffect(() => { loadMonthAvailability(); }, [loadMonthAvailability]);
   useEffect(() => { loadDaySlots(); }, [loadDaySlots]);
   useEffect(() => { loadBookings(); }, [loadBookings]);
+
+  // Pedidos novos ou alterados aparecem sem ter de atualizar a página
+  useEffect(() => {
+    const stopRealtime = subscribeToBookings('pt_id', user.id, () => { loadBookings(); loadDaySlots(); });
+    const stopVisible = onAppVisible(() => { loadBookings(); loadDaySlots(); });
+    return () => { stopRealtime(); stopVisible(); };
+  }, [user.id, loadBookings, loadDaySlots]);
 
   const handlePrevMonth = () => {
     if (calMonth === 1) { setCalYear(y => y - 1); setCalMonth(12); }
@@ -555,6 +564,18 @@ function ClientAgenda({ user }) {
     };
     init();
   }, [user.id, calYear, calMonth]);
+
+  // O pedido aprovado ou recusado pelo PT aparece sem ter de atualizar a página
+  useEffect(() => {
+    if (!ptInfo) return;
+    const refresh = () => {
+      getBookingsByClient(ptInfo.clientId).then(setBookings).catch(console.error);
+      if (selectedDate) getAvailabilityByDate(ptInfo.ptId, selectedDate).then(setSlotsForDay).catch(console.error);
+    };
+    const stopRealtime = subscribeToBookings('client_id', ptInfo.clientId, refresh);
+    const stopVisible = onAppVisible(refresh);
+    return () => { stopRealtime(); stopVisible(); };
+  }, [ptInfo, selectedDate]);
 
   // Atualizar disponibilidade ao mudar de mês
   useEffect(() => {

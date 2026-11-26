@@ -3,6 +3,15 @@ import { supabase } from '../lib/supabase';
 import { getUnreadCount, subscribeToNotifications } from '../lib/notifications';
 import { syncPushSubscription, unregisterThisDevice } from '../lib/push';
 
+// Número (ou ponto) no ícone da app instalada. Só existe em PWA instalada (Android/Chrome e iPhone 16.4+).
+function syncAppBadge(count) {
+  try {
+    if (typeof navigator === 'undefined') return;
+    if (count > 0 && navigator.setAppBadge) navigator.setAppBadge(count).catch(() => {});
+    else if (count === 0 && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  } catch { /* o badge é um extra, nunca pode partir a app */ }
+}
+
 export const useAppStore = create((set, get) => ({
   user: null,
   session: null,
@@ -50,6 +59,7 @@ export const useAppStore = create((set, get) => ({
       }
     } else {
       // Limpar subscrição ao fazer logout
+      syncAppBadge(0);
       const { notificationUnsubscribe } = get();
       if (notificationUnsubscribe) {
         notificationUnsubscribe();
@@ -71,6 +81,7 @@ export const useAppStore = create((set, get) => ({
     if (!user) return;
     const count = await getUnreadCount(user.id);
     set({ unreadNotifications: count });
+    syncAppBadge(count);
   },
 
   updateProfile: (fields) =>
