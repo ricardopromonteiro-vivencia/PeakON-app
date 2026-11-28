@@ -253,6 +253,7 @@ export default function Login() {
   const [loading, setLoading]       = useState(false);
   const [error, setError]           = useState('');
   const [showForgot, setShowForgot] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [signupDone, setSignupDone] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const navigate = useNavigate();
@@ -394,9 +395,21 @@ export default function Login() {
           className="w-full bg-surface-container border border-outline-variant/30 rounded-2xl px-5 py-4 text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium" />
 
         {/* Password */}
-        <input type="password" value={password} onChange={e => { setPassword(e.target.value); setError(''); }}
-          placeholder="Palavra-passe"
-          className="w-full bg-surface-container border border-outline-variant/30 rounded-2xl px-5 py-4 text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium" />
+        <div className="relative">
+          <input type={showPassword ? 'text' : 'password'} value={password} onChange={e => { setPassword(e.target.value); setError(''); }}
+            placeholder="Palavra-passe"
+            autoComplete="current-password"
+            className="w-full bg-surface-container border border-outline-variant/30 rounded-2xl pl-5 pr-14 py-4 text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium" />
+          <button
+            type="button"
+            onClick={() => setShowPassword(v => !v)}
+            aria-label={showPassword ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
+            aria-pressed={showPassword}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary active:scale-90 transition-all"
+          >
+            <span className="material-symbols-outlined text-xl">{showPassword ? 'visibility_off' : 'visibility'}</span>
+          </button>
+        </div>
 
         {/* Código de acesso PT — só aparece ao criar conta como PT */}
         {tab === 'pt' && (

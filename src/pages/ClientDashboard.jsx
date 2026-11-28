@@ -9,6 +9,7 @@ import PackTransactions from '../components/packs/PackTransactions';
 import ClientPlan from '../components/plan/ClientPlan';
 import TimelineItem from '../components/TimelineItem';
 import ExportPdfButton from '../components/ExportPdfButton';
+import AssessmentReminderCard from '../components/AssessmentReminderCard';
 
 // view: 'timeline' (página inicial) ou 'pack' (Pack, Plano e Histórico de pack)
 export default function ClientDashboard({ view = 'timeline' }) {
@@ -118,6 +119,9 @@ export default function ClientDashboard({ view = 'timeline' }) {
 
           {view === 'timeline' && (
             <div className="space-y-6">
+              {/* Lembrete de avaliação física (só aparece se o PT o programou) */}
+              <AssessmentReminderCard clientId={clientId} readOnly />
+
               {/* Registar */}
               <div className="flex gap-3">
                 <button onClick={() => navigate('/me/workout')} className="flex-1 py-4 bg-primary text-on-primary rounded-[1.2rem] font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-transform flex flex-col items-center justify-center gap-2">

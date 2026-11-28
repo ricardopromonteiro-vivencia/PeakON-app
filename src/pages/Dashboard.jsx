@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { getClients } from '../lib/api';
+import UpcomingAssessments from '../components/UpcomingAssessments';
 
 export default function Dashboard() {
   const { user } = useAppStore();
@@ -30,6 +31,8 @@ export default function Dashboard() {
         <h2 className="text-primary font-headline font-black text-4xl tracking-tighter">Os Meus Alunos</h2>
       </section>
       
+      <UpcomingAssessments ptId={user?.id} />
+
       {loading ? (
         <div className="flex justify-center py-10">
           <span className="material-symbols-outlined animate-spin text-primary text-4xl">sync</span>

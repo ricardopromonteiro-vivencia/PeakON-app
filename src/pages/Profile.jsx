@@ -426,10 +426,12 @@ const NOTIFICATION_OPTIONS = {
     { key: 'client_workout',  label: 'Treinos dos alunos',   desc: 'Quando um aluno regista um treino' },
     { key: 'client_weight',   label: 'Pesos dos alunos',     desc: 'Quando um aluno regista o peso' },
     { key: 'client_photo',    label: 'Fotos dos alunos',     desc: 'Quando um aluno adiciona uma foto' },
+    { key: 'assessment_due',  label: 'Avaliações físicas',   desc: 'No dia da avaliação de cada aluno' },
   ],
   client: [
     { key: 'booking_decision', label: 'Respostas às marcações', desc: 'Quando o PT aprova ou recusa um pedido' },
     { key: 'new_plan',         label: 'Novos planos',           desc: 'Quando o PT te atribui um plano' },
+    { key: 'assessment_due',   label: 'Avaliação física',       desc: 'No dia da tua avaliação' },
   ],
 };
 

@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import TimelineItem from '../components/TimelineItem';
 import ExportPdfButton from '../components/ExportPdfButton';
 import QuestionnaireView from '../components/QuestionnaireView';
+import AssessmentReminderCard from '../components/AssessmentReminderCard';
 import PackManager from '../components/packs/PackManager';
 import PackTransactions from '../components/packs/PackTransactions';
 import ClientPlan from '../components/plan/ClientPlan';
@@ -222,6 +223,9 @@ export default function ClientProfile() {
         </div>
         <span className="material-symbols-outlined text-on-surface-variant">chevron_right</span>
       </button>
+
+      {/* Lembrete de avaliação física */}
+      <AssessmentReminderCard clientId={id} />
 
       {/* Quick Actions */}
       <div className="flex gap-3">

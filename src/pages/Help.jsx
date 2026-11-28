@@ -233,6 +233,13 @@ export default function Help() {
           <p>O PT vê o mesmo histórico na ficha de cada aluno e também pode registar peso, medidas, composição, fotos e treinos por ti.</p>
         </Section>
 
+        <Section icon="event_repeat" title="Lembretes de avaliação física">
+          <p><strong className="text-primary">PT:</strong> na ficha de cada aluno, toca em <strong className="text-primary">Programar lembrete</strong>, escolhe a frequência (semanal, de 2 em 2 semanas, mensal, ou outra) e a data da próxima avaliação. Cada aluno tem a sua frequência.</p>
+          <p>Depois de fazeres a avaliação, toca em <strong className="text-primary">Avaliação realizada</strong>. A app calcula a data seguinte mantendo o ritmo (se estiver muito atrasada, conta a partir de hoje). O botão de editar permite mudar a frequência ou a data, e remover o lembrete.</p>
+          <p>As avaliações em atraso ou dos próximos 7 dias aparecem no topo do <strong className="text-primary">Dashboard</strong>. No dia da avaliação recebes uma notificação (e push, se estiver ativo). Podes desligá-la em Perfil → Notificações.</p>
+          <p><strong className="text-primary">Aluno:</strong> vês o lembrete no topo da Timeline, com a data, o estado (hoje, em atraso...) e as indicações do teu PT. Também recebes uma notificação no dia.</p>
+        </Section>
+
         <Section icon="picture_as_pdf" title="Como exporto os meus dados em PDF">
           <p>Na Timeline (aluno) ou na ficha do aluno (PT), toca em <strong className="text-primary">"Exportar PDF"</strong>. O ficheiro é descarregado para o teu dispositivo.</p>
           <p>O PDF inclui os dados do aluno, o histórico de evolução (peso, medidas e composição), o pack ativo com todos os movimentos e os planos de treino com os pesos atingidos. As fotos só entram se marcares <strong className="text-primary">"Incluir fotos (antes e depois)"</strong>: vão a primeira e a mais recente. Se incluíres fotos, guarda o ficheiro com cuidado.</p>
