@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ClientAvatar } from '../Avatar';
 import {
   getSlotBookings,
   createBookingByPT,
@@ -270,9 +271,7 @@ export default function PTBookingModal({ slot, clients, sessionConfigs, ptId, on
                 <div key={booking.id}
                   className="bg-surface-container-low rounded-[1.3rem] p-3 border border-outline-variant/10 flex items-center gap-3">
                   {/* Avatar */}
-                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-black text-base uppercase flex-shrink-0">
-                    {booking.clients?.name?.charAt(0) || '?'}
-                  </div>
+                  <ClientAvatar clientId={booking.client_id} name={booking.clients?.name} size="base" />
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">

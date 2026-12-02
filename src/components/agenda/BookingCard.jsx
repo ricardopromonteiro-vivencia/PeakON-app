@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ClientAvatar } from '../Avatar';
 import { updateBookingStatus, formatTime } from '../../lib/agenda';
 
 const STATUS_CONFIG = {
@@ -62,9 +63,7 @@ export default function BookingCard({ booking, onStatusChange }) {
       {/* Linha superior: avatar + nome + status */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary-fixed rounded-full flex items-center justify-center text-primary font-black text-base uppercase shadow-inner flex-shrink-0">
-            {clientName.charAt(0)}
-          </div>
+          <ClientAvatar clientId={booking.client_id} name={clientName} size="base" />
           <div>
             <p className="font-bold text-on-surface leading-tight">{clientName}</p>
             <p className="text-xs text-on-surface-variant mt-0.5">

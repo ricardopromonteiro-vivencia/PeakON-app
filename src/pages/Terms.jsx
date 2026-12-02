@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const LAST_UPDATED = '26 de novembro de 2026';
+const LAST_UPDATED = '27 de novembro de 2026';
 const APP_NAME     = 'PeakON';
 const CONTACT_EMAIL = 'peakon.app@gmail.com';
 
@@ -163,6 +163,7 @@ export default function Terms() {
         <ul className="space-y-2">
           <Li><strong>Conta:</strong> email, palavra-passe (guardada de forma protegida), nome, foto de perfil (opcional) e função (aluno, PT ou administrador).</Li>
           <Li><strong>Evolução física:</strong> peso, medidas corporais, composição corporal (massa gorda, massa magra, hidratação, pregas cutâneas, metabolismo) e fotos de progresso. Estes dados podem ser registados por ti ou pelo teu PT.</Li>
+          <Li><strong>Questionário de saúde (opcional, só alunos):</strong> nome e idade, patologias, lesões ou dores articulares, cirurgias, medicação e para que efeito, hábito de fumar e cigarros por dia, qualidade do sono, objetivos, o que queres melhorar na vida e porquê, e grupos musculares que queres desenvolver.</Li>
           <Li><strong>Treino:</strong> sessões registadas (com os exercícios, séries, repetições ou tempo e cargas que indicares), planos atribuídos, cargas de referência e cargas atingidas em cada exercício.</Li>
           <Li><strong>Packs de aulas:</strong> saldo, renovações e histórico de movimentos.</Li>
           <Li><strong>Agenda:</strong> pedidos de marcação, horários e respetivas decisões.</Li>
@@ -177,17 +178,24 @@ export default function Terms() {
             Dados relacionados com a saúde
           </p>
           <P>
-            Peso, medidas, composição corporal e fotos de progresso podem revelar informação sobre a tua saúde
-            e são tratados com especial cuidado. Só os registas ou aceitas que o teu PT os registe para
-            acompanhar a tua evolução, e podes deixar de o fazer a qualquer momento.
+            Peso, medidas, composição corporal, fotos de progresso e, sobretudo, as respostas ao questionário
+            de saúde (patologias, lesões, cirurgias, medicação, tabaco e sono) são dados de saúde e tratam-se
+            com especial cuidado. Só os registas, ou aceitas que o teu PT os registe, para acompanhar a tua
+            evolução, e podes deixar de o fazer a qualquer momento.
+          </P>
+          <P>
+            <strong className="text-primary">O questionário de saúde é opcional.</strong> Só o guardamos se
+            marcares expressamente que autorizas o tratamento dessas respostas. Podes ver, editar ou apagar as
+            respostas quando quiseres (Perfil → Questionário de Saúde). Apagá-las retira a autorização, e podes
+            deixar sem resposta as perguntas que não queiras responder.
           </P>
         </div>
 
         <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Quem pode ver os teus dados</p>
         <ul className="space-y-2">
           <Li><strong>Tu:</strong> vês todos os teus registos na Timeline, no histórico de evolução, no pack e nos planos.</Li>
-          <Li><strong>O teu Personal Trainer:</strong> vê e gere os dados dos alunos que lhe estão associados. Não vê os de outros PTs.</Li>
-          <Li><strong>Administração da {APP_NAME}:</strong> pode consultar dados para suporte, gestão de contas e segurança.</Li>
+          <Li><strong>O teu Personal Trainer:</strong> vê e gere os dados dos alunos que lhe estão associados, incluindo o nome e a foto da conta do aluno e as respostas ao questionário de saúde, que só deve usar para adaptar o treino. Não vê os de outros PTs.</Li>
+          <Li><strong>Administração da {APP_NAME}:</strong> pode consultar dados para suporte, gestão de contas e segurança. As respostas ao questionário de saúde não ficam acessíveis ao administrador na app.</Li>
           <Li><strong>Outros alunos:</strong> não vêem os teus dados dentro da app. As fotos de progresso ficam num armazenamento privado e só abrem dentro da tua conta e da do teu PT, através de ligações temporárias (expiram em cerca de 1 hora). Se exportares um PDF com fotos, ele fica guardado no teu dispositivo e é da tua responsabilidade.</Li>
         </ul>
         <P>
@@ -198,7 +206,7 @@ export default function Terms() {
         <p className="font-black text-primary text-xs uppercase tracking-widest mt-4">Finalidade e fundamento do tratamento</p>
         <ul className="space-y-2">
           <Li><strong>Execução do serviço</strong> de gestão de treino, packs e agenda entre PT e aluno.</Li>
-          <Li><strong>Consentimento</strong> para os dados relacionados com a saúde e para as notificações push, que podes retirar quando quiseres.</Li>
+          <Li><strong>Consentimento explícito</strong> para o questionário de saúde (pedido no momento em que o preenches, com a data guardada) e para as notificações push. Podes retirá-lo quando quiseres, sem afetar o tratamento anterior.</Li>
           <Li><strong>Interesse legítimo</strong> na segurança da plataforma (registo de tentativas de acesso).</Li>
         </ul>
 
@@ -217,7 +225,7 @@ export default function Terms() {
           <Li><strong>Retificação:</strong> podes corrigir dados incorretos ou incompletos, diretamente ou pedindo ao teu PT.</Li>
           <Li><strong>Eliminação:</strong> podes eliminar a tua conta em Perfil → Zona de Perigo, ou pedir-nos que o façamos ("direito ao esquecimento"). Como aluno, a conta, a ficha e todos os registos e fotos são apagados e o teu PT é avisado. Um PT com alunos com conta na app tem de nos contactar para eliminar a conta.</Li>
           <Li><strong>Oposição e limitação:</strong> podes opor-te ao tratamento ou pedir que seja limitado.</Li>
-          <Li><strong>Retirar o consentimento:</strong> podes desativar as notificações push no menu Notificações e pedir que deixemos de tratar dados de saúde, o que pode impedir o acompanhamento da tua evolução.</Li>
+          <Li><strong>Retirar o consentimento:</strong> podes apagar as respostas do questionário de saúde no teu Perfil, desativar as notificações push no menu Notificações e pedir que deixemos de tratar outros dados de saúde, o que pode impedir o acompanhamento da tua evolução.</Li>
         </ul>
 
         <P>

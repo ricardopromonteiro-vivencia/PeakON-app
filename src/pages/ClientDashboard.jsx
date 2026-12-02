@@ -10,6 +10,7 @@ import ClientPlan from '../components/plan/ClientPlan';
 import TimelineItem from '../components/TimelineItem';
 import ExportPdfButton from '../components/ExportPdfButton';
 import AssessmentReminderCard from '../components/AssessmentReminderCard';
+import LinkClientCard from '../components/LinkClientCard';
 
 // view: 'timeline' (página inicial) ou 'pack' (Pack, Plano e Histórico de pack)
 export default function ClientDashboard({ view = 'timeline' }) {
@@ -22,6 +23,8 @@ export default function ClientDashboard({ view = 'timeline' }) {
   const [loading, setLoading]         = useState(true);
   const [activeTab, setActiveTab]     = useState('pack');
   const [error, setError]             = useState('');
+  const [unlinked, setUnlinked]       = useState(false); // conta de aluno sem ficha associada
+  const [reloadKey, setReloadKey]     = useState(0);
 
   useEffect(() => {
     async function loadClientData() {
@@ -34,10 +37,11 @@ export default function ClientDashboard({ view = 'timeline' }) {
 
         if (userErr) throw userErr;
         if (!userRow?.linked_client_id) {
-          setError('A tua conta de aluno ainda não foi associada. Fala com o teu PT.');
+          setUnlinked(true);
           setLoading(false);
           return;
         }
+        setUnlinked(false);
 
         const cId = userRow.linked_client_id;
         setClientId(cId);
@@ -63,7 +67,7 @@ export default function ClientDashboard({ view = 'timeline' }) {
     }
 
     if (user) loadClientData();
-  }, [user]);
+  }, [user, reloadKey]);
 
   if (loading) {
     return (
@@ -85,13 +89,17 @@ export default function ClientDashboard({ view = 'timeline' }) {
         </h2>
       </section>
 
+      {unlinked && (
+        <LinkClientCard onLinked={() => { setLoading(true); setReloadKey((k) => k + 1); }} />
+      )}
+
       {error && (
         <div className="bg-error/10 text-error text-sm font-bold px-4 py-3 rounded-2xl border border-error/20">
           {error}
         </div>
       )}
 
-      {!error && (
+      {!error && !unlinked && (
         <>
           {/* Tabs (só na vista Pack; a Timeline tem a sua própria página) */}
           {view === 'pack' && (

@@ -228,9 +228,20 @@ export default function Help() {
           <p>O teu PT recebe um aviso sempre que registas um treino, peso ou foto. As <strong className="text-primary">medidas corporais</strong> e a <strong className="text-primary">composição avançada</strong> são registadas só pelo teu PT. Tu consegues vê-las no histórico.</p>
         </Section>
 
+        <Section icon="health_and_safety" title="Questionário de saúde (aluno)">
+          <p>Depois de criares a conta e aceitares os Termos, aparece um <strong className="text-primary">questionário de saúde</strong> (patologias, lesões, cirurgias, medicação, tabaco, sono, objetivos e motivações). É <strong className="text-primary">opcional</strong>: podes saltar e responder só ao que quiseres.</p>
+          <p>Para ver, editar ou apagar as respostas, vai a <strong className="text-primary">Perfil → Questionário de Saúde</strong>. Só tu e o teu PT as vêem. O teu PT consulta-as no separador <strong className="text-primary">Saúde</strong> da tua ficha.</p>
+        </Section>
+
         <Section icon="trending_up" title="Onde vejo o histórico de evolução">
           <p>Na Timeline, toca em <strong className="text-primary">"Ver Histórico Completo"</strong>. Tens três separadores: Peso (com gráfico de evolução), Medidas e Composição, com a diferença face ao registo anterior.</p>
           <p>O PT vê o mesmo histórico na ficha de cada aluno e também pode registar peso, medidas, composição, fotos e treinos por ti.</p>
+        </Section>
+
+        <Section icon="folder_managed" title="Organizar a lista de alunos (PT)">
+          <p>No <strong className="text-primary">Dashboard</strong> podes pesquisar um aluno pelo nome ou objetivo, e escolher entre a vista confortável e a <strong className="text-primary">vista compacta</strong>, que mostra mais alunos no ecrã. A escolha fica guardada neste dispositivo.</p>
+          <p>Com o botão das pastas crias <strong className="text-primary">grupos</strong> com o nome que quiseres (por exemplo "Manhã" ou "Online"). Depois filtras a lista por grupo. Para pôr vários alunos em grupos de uma só vez, toca em <strong className="text-primary">Organizar</strong> e escolhe o grupo de cada aluno. Também podes mudar o grupo na ficha do aluno (definições). Apagar um grupo não apaga alunos: ficam sem grupo.</p>
+          <p>A foto de perfil do aluno aparece na lista, na ficha e na agenda. Se o aluno usa na conta um nome diferente do da ficha, vês o nome da conta por baixo e podes escolher usá-lo nas definições do aluno. O nome da ficha é o que o PT define.</p>
         </Section>
 
         <Section icon="event_repeat" title="Lembretes de avaliação física">

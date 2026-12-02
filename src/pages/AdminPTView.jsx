@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { ClientAvatar } from '../components/Avatar';
 
 export default function AdminPTView() {
   const { ptId } = useParams();
@@ -112,9 +113,7 @@ export default function AdminPTView() {
               className="w-full bg-surface-container-low p-5 rounded-[1.5rem] flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer shadow-sm border border-outline-variant/10 text-left"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-[#dde1ff] rounded-full flex items-center justify-center text-[#001359] font-black text-xl uppercase shadow-inner flex-shrink-0">
-                  {client.name.charAt(0)}
-                </div>
+                <ClientAvatar clientId={client.id} name={client.name} size="md" />
                 <div>
                   <h4 className="font-headline font-bold text-lg text-primary leading-tight">{client.name}</h4>
                   {client.goal && (

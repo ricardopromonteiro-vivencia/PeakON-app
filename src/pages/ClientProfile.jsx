@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getClientById, getClientTimeline } from '../lib/api';
 import { supabase } from '../lib/supabase';
+import { useAppStore } from '../store/useAppStore';
+import { ClientAvatar } from '../components/Avatar';
+import { useClientProfile } from '../lib/clientProfiles';
+import { getGroups } from '../lib/groups';
 import TimelineItem from '../components/TimelineItem';
 import ExportPdfButton from '../components/ExportPdfButton';
 import QuestionnaireView from '../components/QuestionnaireView';
@@ -25,6 +29,10 @@ export default function ClientProfile() {
   const [editGoal, setEditGoal]     = useState('');
   const [editPrivateSessions, setEditPrivateSessions] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
+  const [groups, setGroups]       = useState([]);
+  const [editGroupId, setEditGroupId] = useState('');
+  const { user } = useAppStore();
+  const accountProfile = useClientProfile(id); // nome e foto da conta do aluno
 
   const loadPlanEntries = async () => {
     const { data } = await supabase
@@ -64,6 +72,7 @@ export default function ClientProfile() {
       // private_sessions só segue se mudou, para o nome/objetivo gravarem mesmo sem essa coluna na BD
       const changes = { name: editName, goal: editGoal };
       if (editPrivateSessions !== !!client.private_sessions) changes.private_sessions = editPrivateSessions;
+      if ((editGroupId || null) !== (client.group_id || null)) changes.group_id = editGroupId || null;
       const { error } = await supabase.from('clients').update(changes).eq('id', id);
       if (error) throw error;
       setClient({ ...client, ...changes });
@@ -83,6 +92,8 @@ export default function ClientProfile() {
         setEditName(c.name);
         setEditGoal(c.goal || '');
         setEditPrivateSessions(c.private_sessions || false);
+        setEditGroupId(c.group_id || '');
+        getGroups(user.id).then(setGroups).catch(() => {});
         const [t] = await Promise.all([
           getClientTimeline(id),
           loadPlanEntries(),
@@ -94,7 +105,10 @@ export default function ClientProfile() {
       setLoading(false);
     }
     loadData();
-  }, [id]);
+  }, [id, user.id]);
+
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const accountNameDiffers = !!accountProfile?.name && !!client && norm(accountProfile.name) !== norm(client.name);
 
   if (loading) return <div className="flex justify-center py-20"><span className="material-symbols-outlined animate-spin text-4xl text-primary">sync</span></div>;
   if (!client) return <div className="text-center py-20 text-error font-bold">Erro ao carregar aluno.</div>;
@@ -123,6 +137,20 @@ export default function ClientProfile() {
                     className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl px-5 py-4 font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
                    />
                  </div>
+                 {accountNameDiffers && (
+                   <div className="bg-surface-container-low border border-outline-variant/20 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                     <p className="text-xs text-on-surface-variant min-w-0">
+                       O aluno usa o nome <strong className="text-primary">{accountProfile.name}</strong> na conta.
+                     </p>
+                     <button
+                       type="button"
+                       onClick={() => setEditName(accountProfile.name)}
+                       className="text-primary text-[11px] font-black uppercase tracking-widest whitespace-nowrap underline underline-offset-2"
+                     >
+                       Usar este
+                     </button>
+                   </div>
+                 )}
                  <div>
                    <label className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60 ml-2 mb-2 block">Foco / Objetivo</label>
                    <input 
@@ -133,6 +161,19 @@ export default function ClientProfile() {
                    />
                  </div>
 
+                                  {groups.length > 0 && (
+                   <div>
+                     <label className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60 ml-2 mb-2 block">Grupo</label>
+                     <select
+                       value={editGroupId}
+                       onChange={e => setEditGroupId(e.target.value)}
+                       className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl px-5 py-4 font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+                     >
+                       <option value="">Sem grupo</option>
+                       {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                     </select>
+                   </div>
+                 )}
                  {/* Configurações de Agendamento */}
                  <div className="pt-2 pb-2 border-t border-outline-variant/20">
                    <p className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant opacity-60 ml-2 mb-3">Agendamento</p>
@@ -189,9 +230,19 @@ export default function ClientProfile() {
         <button onClick={() => navigate('/')} className="w-12 h-12 bg-surface-container rounded-full flex items-center justify-center text-primary active:scale-90 transition-transform flex-shrink-0">
           <span className="material-symbols-outlined">arrow_back</span>
         </button>
+        <ClientAvatar clientId={id} name={client.name} size="lg" />
         <div className="flex-1 overflow-hidden">
           <h2 className="text-3xl font-black text-primary font-headline tracking-tighter truncate">{client.name}</h2>
           {client.goal && <p className="text-on-surface-variant font-bold text-xs tracking-widest uppercase mt-1 opacity-80 truncate">{client.goal}</p>}
+          {groups.find(g => g.id === client.group_id) && (
+            <p className="text-on-surface-variant text-[11px] font-bold mt-1 truncate flex items-center gap-1">
+              <span className="material-symbols-outlined text-[13px]">folder</span>
+              {groups.find(g => g.id === client.group_id).name}
+            </p>
+          )}
+          {accountNameDiffers && (
+            <p className="text-on-surface-variant/70 text-[11px] mt-0.5 truncate">Nome na conta: {accountProfile.name}</p>
+          )}
         </div>
         <button 
           onClick={() => setIsEditing(true)}

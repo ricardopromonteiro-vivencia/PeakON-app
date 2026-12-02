@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { ClientAvatar } from '../components/Avatar';
 import { useAppStore } from '../store/useAppStore';
 
 // ─── Gerar código PT aleatório ────────────────────────────────
@@ -254,9 +255,7 @@ function PTCard({ pt: ptInit, onRefresh }) {
                 onClick={() => navigate(`/admin/pt/${pt.id}/client/${client.id}`)}
                 className="bg-surface rounded-2xl px-4 py-3 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.98] transition-all hover:bg-surface-container">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center flex-shrink-0">
-                    <span className="text-on-secondary-container font-black text-sm">{client.name.charAt(0).toUpperCase()}</span>
-                  </div>
+                  <ClientAvatar clientId={client.id} name={client.name} size="sm" tone="light" />
                   <div className="min-w-0">
                     <p className="font-bold text-primary text-sm truncate">{client.name}</p>
                     {client.goal && <p className="text-on-surface-variant text-[10px] truncate">{client.goal}</p>}

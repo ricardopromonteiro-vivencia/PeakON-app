@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getClientById, getClientTimeline } from '../lib/api';
 import { getClientPack, getPackTransactions, RENEWAL_LABELS, TRANSACTION_LABELS, TRANSACTION_ICONS, TRANSACTION_COLORS } from '../lib/packs';
 import TimelineItem from '../components/TimelineItem';
+import { ClientAvatar } from '../components/Avatar';
 import PackStatus from '../components/packs/PackStatus';
 
 function formatDate(iso) {
@@ -101,6 +102,7 @@ export default function AdminClientView() {
         <button onClick={() => navigate(`/admin/pt/${ptId}`)} className="w-12 h-12 bg-surface-container rounded-full flex items-center justify-center text-primary active:scale-90 transition-transform flex-shrink-0">
           <span className="material-symbols-outlined">arrow_back</span>
         </button>
+        <ClientAvatar clientId={clientId} name={client.name} size="lg" />
         <div className="flex-1 overflow-hidden">
           <div className="flex items-center gap-2">
             <h2 className="text-3xl font-black text-primary font-headline tracking-tighter truncate">{client.name}</h2>

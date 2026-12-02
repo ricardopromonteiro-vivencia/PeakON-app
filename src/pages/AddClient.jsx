@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { addClient } from '../lib/api';
+import { getGroups } from '../lib/groups';
 
 export default function AddClient() {
   const { userProfile } = useAppStore(); // Para user id correto
@@ -9,6 +10,12 @@ export default function AddClient() {
   const [name, setName] = useState('');
   const [goal, setGoal] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [groups, setGroups] = useState([]);
+  const [groupId, setGroupId] = useState('');
+
+  useEffect(() => {
+    if (userProfile?.id) getGroups(userProfile.id).then(setGroups).catch(() => {});
+  }, [userProfile?.id]);
   const [loading, setLoading] = useState(false);
   const [successData, setSuccessData] = useState(null);
 
@@ -19,7 +26,7 @@ export default function AddClient() {
     try {
       // Gera um codigo no formato PK-XXXX
       const genCode = 'PK-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-      const newClient = await addClient(userProfile.id, { name, goal, birth_date: birthDate || null, invite_code: genCode });
+      const newClient = await addClient(userProfile.id, { name, goal, birth_date: birthDate || null, invite_code: genCode, ...(groupId ? { group_id: groupId } : {}) });
       setSuccessData({ id: newClient.id, code: genCode });
     } catch (error) {
       alert(error.message);
@@ -128,7 +135,19 @@ export default function AddClient() {
           />
         </div>
 
-        <button 
+        {groups.length > 0 && (
+          <div>
+            <label className="text-on-surface-variant text-xs font-black uppercase tracking-widest pl-2 mb-2 block">Grupo (Opcional)</label>
+            <select
+              value={groupId}
+              onChange={e => setGroupId(e.target.value)}
+              className="w-full bg-surface-container border border-outline-variant/10 rounded-2xl px-5 py-5 text-xl font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all"
+            >
+              <option value="">Sem grupo</option>
+              {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </select>
+          </div>
+        )}        <button 
           type="submit" 
           disabled={loading || !name}
           className="fixed bottom-28 left-6 right-6 md:left-[calc(50%-12rem+1.5rem)] md:right-[calc(50%-12rem+1.5rem)] py-4 bg-primary text-on-primary rounded-full font-black text-lg uppercase tracking-wider shadow-[0_8px_32px_rgba(0,19,89,0.3)] active:scale-95 transition-transform disabled:opacity-50 disabled:active:scale-100 z-50 flex items-center justify-center gap-2"

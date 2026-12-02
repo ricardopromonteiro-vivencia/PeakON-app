@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { ClientAvatar } from '../components/Avatar';
 import { useSearchParams } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import CalendarView from '../components/agenda/CalendarView';
@@ -486,9 +487,7 @@ function PTAgenda({ user }) {
                   className="bg-surface-container-low rounded-[1.3rem] px-4 py-3 flex items-center justify-between border border-outline-variant/10 cursor-pointer active:scale-[0.98] transition-all"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-primary-fixed rounded-full flex items-center justify-center text-primary font-black text-sm uppercase">
-                      {cfg.clients?.name?.charAt(0) || '?'}
-                    </div>
+                    <ClientAvatar clientId={cfg.client_id} name={cfg.clients?.name} size="sm" />
                     <span className="font-bold text-on-surface text-sm">{cfg.clients?.name || '—'}</span>
                   </div>
                   <span className="text-sm font-black text-primary">{cfg.session_duration_minutes} min</span>

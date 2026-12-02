@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import { TERMS_VERSION } from '../lib/terms';
+import { normalizeInviteCode } from '../lib/inviteCode';
 
 // ─── Logo PeakON (PNG original) ──────────────────────────────
 function PeakONLogo({ size = 'lg' }) {
@@ -100,6 +101,7 @@ function traduzir(msg = '') {
   if (msg.includes('código de acesso'))             return msg; // já em PT (vem do trigger)
   if (msg.includes('inválido ou já utilizado'))     return 'Código de acesso inválido ou já utilizado.';
   if (msg.includes('obrigatório'))                  return msg;
+  if (msg.includes('convite'))                      return msg; // vem do trigger, já em PT
   if (msg.includes('Network') || msg.includes('fetch')) return 'Sem ligação à internet.';
   return msg;
 }
@@ -342,13 +344,20 @@ export default function Login() {
           return;
         }
         options.data.role = 'client';
-        options.data.invite_code = inviteCode.trim();
+        options.data.invite_code = normalizeInviteCode(inviteCode);
       }
 
       const { error: authErr } = await supabase.auth.signUp({ email: email.trim(), password, options });
       if (authErr) {
         await logAuthAttempt(email.trim(), 'signup', false, authErr.message);
-        setError(traduzir(authErr.message));
+        // Quando o registo é recusado na base de dados (código inválido ou já usado), o Supabase só diz isto
+        if (authErr.message.includes('Database error saving new user')) {
+          setError(tab === 'aluno'
+            ? 'Código de convite inválido ou já utilizado. Confirma o código com o teu PT.'
+            : 'Código de acesso inválido ou já utilizado. Confirma o código com o administrador.');
+        } else {
+          setError(traduzir(authErr.message));
+        }
       } else {
         await logAuthAttempt(email.trim(), 'signup', true);
         // Registo bem-sucedido — mostra ecrã de confirmação de email
@@ -382,7 +391,7 @@ export default function Login() {
         {tab === 'aluno' && (
           <div>
             <label className="text-xs font-bold text-primary uppercase ml-4 mb-1 block">Código de Convite</label>
-            <input type="text" value={inviteCode} onChange={e => setInviteCode(e.target.value)}
+            <input type="text" value={inviteCode} onChange={e => { setInviteCode(normalizeInviteCode(e.target.value)); setError(''); }} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
               placeholder="Ex: PK-XXXX"
               className="w-full bg-surface-container border border-outline-variant/30 rounded-2xl px-5 py-4 text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium uppercase" />
             <p className="text-[10px] text-on-surface-variant/60 ml-2 mt-1">Pedido pelo teu PT. Necessário apenas no registo.</p>
